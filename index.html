@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo AutoCheck</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z%27 fill=%27%23ed145b%27/%3E%3Cpath d=%27M8 12.2l2.8 2.8L16.5 9%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<meta name="claude:search" content="Protótipo interativo de um app de inspeção pré-compra de carros usados. A pessoa percorre o fluxo do comprador (pedido, preço, acesso do vendedor, pagamento, acompanhamento, relatório e feedback), o do avaliador (oportunidades, aceite, checklist e laudo) e um painel das hipóteses do piloto. Visual escuro com rosa, em moldura de celular. Também conhecido como mockup de marketplace de vistoria automotiva.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: texto de apoio e abas à esquerda, celular com o fluxo à direita; no celular só o app. */
+:root{
+  --bg:#0a0a0f; --card:#16161e; --card2:#1d1d27; --line:#2b2b38;
+  --pink:#ed145b; --pink-soft:rgba(237,20,91,.14);
+  --text:#f4f4f7; --mute:#a0a0b0;
+  --ok:#3ddc97; --warn:#f5b83d; --crit:#ff5a5f;
+  --display:'Sora','Segoe UI',sans-serif; --body:'Source Sans 3','Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.45}
+body{min-height:100%}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.page{max-width:1080px;margin:0 auto;padding:24px 16px 48px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:40px;align-items:start}
+.brand{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;grid-column:1/-1;font-family:var(--display);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.brand b{color:var(--text)} .brand i{font-style:normal;color:var(--pink);font-weight:700}
+.side h1{font-family:var(--display);font-size:38px;line-height:1.1;font-weight:700;text-wrap:balance}
+.side h1 span{color:var(--pink)}
+.side .lead{color:var(--mute);margin:14px 0 22px;max-width:56ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.tab{padding:10px 16px;border:1px solid var(--line);border-radius:999px;color:var(--mute);font-weight:600;font-size:15px}
+.tab[aria-selected=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.panel h3{font-family:var(--display);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--pink);margin-bottom:10px}
+.panel li{margin:0 0 6px 18px;color:var(--text)} .panel li::marker{color:var(--pink)}
+.panel p{color:var(--mute)}
+.steps{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px}
+.steps li{margin:0;padding:8px 12px;border-radius:10px;color:var(--mute);display:flex;gap:10px;align-items:center;font-size:15px}
+.steps li.on{background:var(--pink-soft);color:var(--text)}
+.steps li.done{color:var(--text)}
+.steps .n{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;flex:none}
+.steps li.on .n{background:var(--pink);border-color:var(--pink);color:#fff}
+.steps li.done .n{border-color:var(--ok);color:var(--ok)}
+.reco{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;font-size:14px}
+.reco div{color:var(--mute)} .reco b{color:var(--text);display:block;font-weight:600}
+.reset{margin-top:6px;color:var(--mute);text-decoration:underline;font-size:14px}
+
+/* Celular */
+.phone{width:380px;max-width:100%;height:780px;border-radius:44px;background:#000;padding:10px;border:1px solid #2f2f3b;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(237,20,91,.15);position:sticky;top:16px;justify-self:end}
+.screen{height:100%;border-radius:34px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.sbar{display:flex;justify-content:space-between;padding:12px 22px 4px;font-size:12px;color:var(--mute);font-weight:600}
+.top{display:flex;align-items:center;gap:10px;padding:8px 18px 10px}
+.logo{font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:-.01em}
+.logo em{color:var(--pink);font-style:normal}
+.role{margin-left:auto;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.back{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--mute);flex:none}
+.prog{display:flex;gap:4px;padding:0 18px 8px}
+.prog i{flex:1;height:3px;border-radius:2px;background:var(--line)} .prog i.on{background:var(--pink)}
+.body{flex:1;overflow-y:auto;padding:6px 18px 18px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.foot{padding:12px 18px 18px;border-top:1px solid var(--line);background:var(--bg)}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--pink);font-weight:700;margin:6px 0 6px}
+.t1{font-family:var(--display);font-size:24px;line-height:1.15;font-weight:600;margin-bottom:8px;text-wrap:balance}
+.sub{color:var(--mute);font-size:15px;margin-bottom:16px}
+.btn{width:100%;padding:14px 16px;border-radius:12px;background:var(--pink);color:#fff;font-weight:700;font-size:16px;text-align:center}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);margin-top:8px}
+.btn.sm{width:auto;padding:9px 14px;font-size:14px;border-radius:10px}
+.lbl{font-size:13px;color:var(--mute);margin:14px 0 6px;display:block;font-weight:600}
+.opt{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px;color:var(--mute);font-weight:600}
+.chip[aria-pressed=true]{border-color:var(--pink);color:var(--text);background:var(--pink-soft)}
+.fld{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text,#fff);font:inherit;font-size:15px}
+.fld:focus{outline:none;border-color:var(--pink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.car{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:8px}
+.car[aria-pressed=true]{border-color:var(--pink);background:var(--pink-soft)}
+.car svg{flex:none;color:var(--pink)} .car b{display:block;font-size:15px} .car small{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:8px;font-weight:700}
+.row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:15px}
+.row + .row{border-top:1px solid var(--line)}
+.row span:last-child{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.big{font-family:var(--display);font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.big small{font-size:14px;color:var(--mute);font-weight:500;font-family:var(--body)}
+ul.ck{list-style:none;padding:0} ul.ck li{display:flex;gap:9px;padding:4px 0;font-size:15px;margin:0}
+ul.ck li svg{flex:none;margin-top:3px}
+.yes svg{color:var(--ok)} .no svg{color:var(--mute)} .no{color:var(--mute)}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:6px}
+.tag.ok{background:rgba(61,220,151,.14);color:var(--ok)} .tag.warn{background:rgba(245,184,61,.14);color:var(--warn)}
+.tag.crit{background:rgba(255,90,95,.14);color:var(--crit)} .tag.nv{background:rgba(160,160,176,.14);color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.msg{background:var(--card2);border-radius:12px;padding:12px;font-size:14px;border:1px dashed var(--line);margin-bottom:10px}
+.tl{list-style:none;padding:0;margin:4px 0 0}
+.tl li{display:flex;gap:12px;padding:0 0 18px;position:relative;margin:0;color:var(--mute)}
+.tl li::before{content:"";position:absolute;left:10px;top:22px;bottom:0;width:1px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl .dot{width:21px;height:21px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;background:var(--bg)}
+.tl li.done{color:var(--text)} .tl li.done .dot{border-color:var(--ok);background:var(--ok);color:#06110c}
+.tl li.cur{color:var(--text)} .tl li.cur .dot{border-color:var(--pink);box-shadow:0 0 0 4px var(--pink-soft)}
+.tl b{display:block;font-size:15px} .tl small{font-size:13px}
+.veredito{border-radius:14px;padding:16px;margin-bottom:12px;background:linear-gradient(180deg,rgba(245,184,61,.16),rgba(245,184,61,.05));border:1px solid rgba(245,184,61,.4)}
+.veredito .big{font-size:26px;color:var(--warn)}
+.find{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.find:first-of-type{border-top:0}
+.ph{width:54px;height:54px;border-radius:10px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;color:var(--mute);flex:none}
+.find b{display:block;font-size:15px;margin-bottom:2px} .find p{font-size:14px;color:var(--mute)}
+.opp{width:100%;text-align:left;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:10px;display:block}
+.opp:hover{border-color:var(--pink)}
+.opp .top2{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.opp .val{font-family:var(--display);font-weight:700;font-size:20px;color:var(--ok)}
+.opp small{color:var(--mute);display:block;font-size:14px}
+.ci{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.ci:first-of-type{border-top:0}
+.ci>span{flex:1;font-size:15px}
+.seg{display:flex;gap:4px}
+.seg button{padding:6px 8px;border-radius:8px;border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--mute)}
+.seg button[aria-pressed=true].k-ok{background:rgba(61,220,151,.18);color:var(--ok);border-color:var(--ok)}
+.seg button[aria-pressed=true].k-warn{background:rgba(245,184,61,.18);color:var(--warn);border-color:var(--warn)}
+.seg button[aria-pressed=true].k-crit{background:rgba(255,90,95,.18);color:var(--crit);border-color:var(--crit)}
+.seg button[aria-pressed=true].k-nv{background:rgba(160,160,176,.2);color:var(--text);border-color:var(--mute)}
+.bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--pink)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{display:block;font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums}
+.kpi small{color:var(--mute);font-size:12px}
+.q{margin-bottom:6px}
+.splitbar{display:flex;height:26px;border-radius:7px;overflow:hidden;margin:8px 0 6px;font-size:11px;font-weight:700}
+.splitbar div{display:grid;place-items:center;min-width:0;overflow:hidden;color:#06070a}
+.legend{font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.ok-ico{color:var(--ok)}
+.sbar svg{display:block} .sbar .ico{display:flex;gap:5px;align-items:center}
+.logo{display:flex;align-items:center;gap:7px} .logo svg{flex:none}
+.err{display:block;color:var(--crit);font-size:12px;margin-top:4px;min-height:0}
+.fld.bad{border-color:var(--crit)}
+.chk{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-top:14px;font-size:14px;color:var(--mute)}
+.chk .box{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line);flex:none;display:grid;place-items:center;margin-top:1px}
+.chk[aria-pressed=true] .box{background:var(--pink);border-color:var(--pink);color:#fff}
+.chk u{color:var(--text);text-decoration-color:var(--pink)}
+.lhead{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--mute);margin-bottom:10px}
+.lhead b{color:var(--text);font-size:13px;display:block}
+.sys{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:13px}
+.sys span{display:flex;align-items:center;gap:7px}
+.sys i{width:9px;height:9px;border-radius:50%;flex:none}
+.diag{display:block;margin:2px auto 0;max-width:100%}
+.mk{width:54px;height:54px;border-radius:10px;flex:none;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:18px;position:relative}
+.mk small{position:absolute;bottom:3px;font-size:9px;font-family:var(--body);font-weight:600;opacity:.85}
+.mk.crit{background:rgba(255,90,95,.14);color:var(--crit)} .mk.warn{background:rgba(245,184,61,.14);color:var(--warn)} .mk.ok{background:rgba(61,220,151,.12);color:var(--ok)}
+.acts{display:flex;gap:8px;margin-bottom:12px} .acts .btn{margin-top:0;flex:1;font-size:14px;padding:11px 10px}
+.toast{position:absolute;left:16px;right:16px;bottom:92px;background:#26262f;border:1px solid var(--line);color:var(--text);padding:11px 14px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:5}
+.cam{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;color:var(--mute);flex:none}
+.cam[aria-pressed=true]{color:var(--ok);border-color:var(--ok);background:rgba(61,220,151,.1)}
+.earn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.earn div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.earn b{display:block;font-family:var(--display);font-size:17px;font-variant-numeric:tabular-nums} .earn small{color:var(--mute);font-size:11px}
+.demo{border-style:dashed;border-color:rgba(237,20,91,.45)}
+.demo .dbtn{display:block;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:8px;font-weight:600;font-size:14px;background:var(--card2)}
+.demo .dbtn:hover{border-color:var(--pink)}
+.side .brandmark{display:inline-flex;align-items:center;gap:8px}
+@media (max-width:920px){
+  .page{grid-template-columns:minmax(0,1fr);gap:24px}
+  .phone{position:static;justify-self:center;order:-1}
+  .side h1{font-size:30px}
+}
+@media (max-width:440px){
+  .phone{height:auto;min-height:700px;border-radius:30px;padding:6px}
+  .screen{border-radius:26px;min-height:688px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="brand"><span><b>FIAP MBA</b> · Startup One 2026.1</span><span>Entregável 04 · <i>Protótipo</i></span></div>
+
+  <section class="side" aria-label="Sobre o protótipo">
+    <h1>AutoCheck: o laudo <span>antes de fechar o negócio</span></h1>
+    <p class="lead">Protótipo vertical e navegável do serviço principal: um fluxo completo, do pedido ao relatório, para ser testado com compradores e avaliadores reais. Todos os dados mostrados são exemplos.</p>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="side-body"></div>
+  </section>
+
+  <div class="phone" aria-label="Celular com o aplicativo AutoCheck"><div class="screen" id="screen"></div></div>
+</div>
+
+<script>
+/* ---------- dados de exemplo ---------- */
+const CARS=[
+ {n:'Honda Civic EXL 2016',d:'88.000 km · anúncio R$ 82.900'},
+ {n:'Volkswagen Gol 1.0 2018',d:'61.000 km · anúncio R$ 48.500'},
+ {n:'Fiat Argo Drive 2020',d:'39.000 km · anúncio R$ 67.900'}];
+const BAIRROS=['Pinheiros','Vila Mariana','Santo Amaro','Butantã','Campo Belo','Interlagos'];
+const PRAZOS=['Hoje','Até 24 h','Até 48 h'];
+const GASTOS=['Nada','Até R$ 500','R$ 500 a 2.000','Mais de R$ 2.000','Não lembro'];
+const ITENS=['Motor e vazamentos','Pintura e lataria (medidor de tinta)','Pneus e rodas','Suspensão e freios','Interior e acabamento','Elétrica e ar-condicionado','Scanner OBD-II','Documento e chassi'];
+const OPPS=[
+ {l:'Pinheiros',km:'3,2 km de você',car:'Honda Civic EXL 2016',j:'Amanhã, 9h às 11h'},
+ {l:'Vila Mariana',km:'5,8 km de você',car:'Volkswagen Gol 1.0 2018',j:'Sábado, 10h às 12h'},
+ {l:'Santo Amaro',km:'8,1 km de você',car:'Fiat Argo Drive 2020',j:'Sábado, 14h às 16h'}];
+const REL=[
+ ['crit','Vazamento leve de óleo','Tampa de válvulas úmida, com pingos no protetor do cárter. Peça um orçamento do reparo antes de fechar.',3],
+ ['warn','Pintura refeita no para-lama direito','Medidor de tinta: 180 µm contra 110 µm nas outras peças. Indica reparo de lataria; peça a nota do serviço.',2],
+ ['warn','Pneus com desgaste irregular','Cerca de 30% de vida útil restante, com desgaste nas bordas. Provável alinhamento e troca em breve.',4],
+ ['ok','Scanner OBD-II sem códigos ativos','Nenhuma falha registrada na central durante a leitura.'],
+ ['ok','Interior, elétrica e documento','Vidros, ar-condicionado e painel funcionando. Chassi confere com o documento.']];
+const SYS=[['Motor','crit'],['Lataria e pintura','warn'],['Pneus e rodas','warn'],['Suspensão e freios','ok'],['Interior','ok'],['Elétrica e ar','ok'],['Scanner OBD-II','ok'],['Documento e chassi','ok']];
+const pin=(x,y,n,c)=>`<g><circle cx="${x}" cy="${y}" r="11" fill="${c}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#0a0a0f" font-family="Sora,sans-serif">${n}</text></g>`;
+const DIAG=`<svg class="diag" viewBox="0 0 300 150" width="300" height="150" role="img" aria-label="Vista de cima do carro com 3 achados marcados: motor, para-lama dianteiro direito e pneus">
+ <rect x="40" y="35" width="220" height="80" rx="34" fill="#1d1d27" stroke="#3a3a48" stroke-width="2"/>
+ <rect x="98" y="45" width="70" height="60" rx="12" fill="#14141b" stroke="#3a3a48"/>
+ <path d="M175 47h34c8 0 14 6 14 14v28c0 8-6 14-14 14h-34z" fill="#14141b" stroke="#3a3a48"/>
+ <rect x="62" y="22" width="34" height="14" rx="5" fill="#2b2b38"/><rect x="62" y="114" width="34" height="14" rx="5" fill="#2b2b38"/>
+ <rect x="200" y="22" width="34" height="14" rx="5" fill="#2b2b38"/><rect x="200" y="114" width="34" height="14" rx="5" fill="#2b2b38"/>
+ <text x="282" y="79" font-size="10" fill="#a0a0b0" text-anchor="middle" font-family="Source Sans 3,sans-serif" transform="rotate(90 282 79)">frente</text>
+ ${pin(240,75,1,'#ff5a5f')}${pin(217,121,2,'#f5b83d')}${pin(79,129,3,'#f5b83d')}</svg>`;
+const LIMITES=['Câmbio sob carga em subida não foi testado no local.','Parte inferior do motor vista sem elevador.','O relatório registra o estado no dia e não garante ausência de defeitos futuros.'];
+
+/* ---------- estado ---------- */
+const fresh=()=>({tab:'buyer',
+ b:{step:0,cad:{nome:'',whats:'',modelo:'',ano:'',km:'',preco:'',placa:'',link:''},lgpd:false,pol:false,rel:'',cidade:'São Paulo – SP',espera:false,bairro:'',prazo:'Até 48 h',gasto:'',hist:false,seller:'idle',pay:'Pix',track:0,fb:{entendeu:'',decisao:'',recontrata:'',preco:''},fbDone:false},
+ a:{reg:false,exp:'',esp:'',decl:false,step:0,opp:0,it:{},foto:{},sent:false},toast:''});
+let S=fresh();
+let LOG={pedidos:0,contratacoes:0,fbs:0,entendeu:0,recontrata:0,gastos:{},decisoes:{}};
+try{const l=JSON.parse(localStorage.getItem('autocheck-log'));if(l&&typeof l.pedidos==='number')LOG=l}catch(e){}
+const save=()=>{try{localStorage.setItem('autocheck-log',JSON.stringify(LOG))}catch(e){}};
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const ic={
+ car:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16l1.5-5A2 2 0 018.4 9.6h7.2a2 2 0 011.9 1.4L19 16"/><rect x="3" y="16" width="18" height="4" rx="1.5"/><circle cx="7.5" cy="18" r=".6"/><circle cx="16.5" cy="18" r=".6"/></svg>',
+ ok:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ x:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ back:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ mark:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="#ed145b"/><path d="M8 12.2l2.8 2.8L16.5 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ sig:'<svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>',
+ wifi:'<svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 4.2a9.5 9.5 0 0113 0M4 7a5.8 5.8 0 018 0"/><circle cx="8" cy="10" r="1.1" fill="currentColor" stroke="none"/></svg>',
+ bat:'<svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".75" y=".75" width="21" height="10.5" rx="3" stroke="currentColor" stroke-width="1.2" opacity=".6"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.6" fill="currentColor"/><path d="M23.3 4.2v3.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".6"/></svg>',
+ pdf:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
+ share:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>',
+ cam:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>'
+};
+const brl=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:0});
+const chip=(grp,val,cur)=>`<button class="chip" aria-pressed="${val===cur}" data-act="set" data-k="${grp}" data-v="${val}">${val}</button>`;
+const kind={ok:['OK','ok'],warn:['Atenção','warn'],crit:['Crítico','crit'],nv:['N/V','nv']};
+
+/* ---------- comprador ---------- */
+const BSTEPS=['Cadastro e carro','Preço e escopo','Acesso do vendedor','Pagamento','Acompanhamento','Relatório','Feedback'];
+const price=()=>450+(S.b.hist?35:0);
+const ANO_MAX=new Date().getFullYear()+1;
+const fieldErr=(f,v)=>{v=(v||'').trim();
+ if(f==='nome') return v&&v.split(/\s+/).length<2?'Informe nome e sobrenome.':'';
+ if(f==='whats'){const d=v.replace(/\D/g,'');return v&&(d.length<10||d.length>11)?'Use DDD + número, ex.: (11) 98765-4321.':''}
+ if(f==='ano') return v&&(v.length!==4||+v<1980||+v>ANO_MAX)?`Ano entre 1980 e ${ANO_MAX}.`:'';
+ if(f==='km') return v&&+v>999999?'Quilometragem acima do esperado.':'';
+ return ''};
+const maskTel=v=>{const d=v.replace(/\D/g,'').slice(0,11);if(d.length<3)return d;if(d.length<7)return `(${d.slice(0,2)}) ${d.slice(2)}`;return `(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`};
+const cadOk=()=>{const c=S.b.cad;return !!(['nome','whats','modelo','ano','km'].every(f=>c[f].trim()&&!fieldErr(f,c[f]))&&S.b.lgpd&&S.b.cidade==='São Paulo – SP'&&S.b.bairro.trim())};
+const fld=(f,label,ph,mode,max)=>{const v=S.b.cad[f],er=fieldErr(f,v);return `<span class="lbl">${label}</span><input class="fld${er?' bad':''}" data-f="${f}" value="${v}" placeholder="${ph}" inputmode="${mode}" ${max?`maxlength="${max}"`:''} autocomplete="off"><small class="err" data-err="${f}">${er}</small>`};
+const carName=()=>{const c=S.b.cad;return (c.modelo.trim()+' '+c.ano.trim()).trim()||'Carro'};
+
+function bScreen(){
+ const b=S.b,s=b.step;
+ if(s===0){const c=b.cad;return {eye:'Passo 1 de 7',t:'Cadastro e carro a avaliar',
+  body:`<p class="sub">Crie seu cadastro e informe o carro que você já escolheu. O avaliador usa essas informações para se preparar e confere o chassi no local.</p>
+  ${fld('nome','Seu nome','Nome e sobrenome','text')}
+  ${fld('whats','Seu WhatsApp (avisos e contato do avaliador)','(11) 98765-4321','tel')}
+  ${fld('modelo','Marca e modelo do carro','Ex.: Honda Civic EXL','text')}
+  <div class="two"><div>${fld('ano','Ano','2016','numeric',4)}</div><div>${fld('km','Quilometragem','88000','numeric')}</div></div>
+  <div class="two"><div><span class="lbl">Preço anunciado (R$)</span><input class="fld" data-f="preco" value="${c.preco}" inputmode="numeric" placeholder="82900"></div>
+  <div><span class="lbl">Placa (opcional)</span><input class="fld" data-f="placa" value="${c.placa}" maxlength="8" placeholder="ABC1D23"></div></div>
+  <span class="lbl">Link do anúncio (opcional)</span><input class="fld" data-f="link" value="${c.link}" placeholder="Cole o link do anúncio">
+  <span class="lbl">Cidade onde o carro está</span><div class="opt">${['São Paulo – SP','Outra cidade'].map(x=>chip('cidade',x,b.cidade)).join('')}</div>
+  ${b.cidade==='Outra cidade'?`<div class="card" style="margin-top:10px"><h4>Ainda não atendemos sua cidade</h4><p class="note" style="margin:0 0 8px">O piloto começa em São Paulo. Entre na lista de espera e avisamos quando chegarmos aí.</p>${b.espera?`<span class="tag ok">Você está na lista de espera</span>`:`<button class="btn ghost sm" data-act="espera">Entrar na lista de espera</button>`}</div>`:`
+  <span class="lbl">Bairro do carro</span><input class="fld" data-f="bairro" value="${b.bairro}" placeholder="Ex.: Pinheiros" autocomplete="off"><small class="err">${''}</small>
+  <p class="note" style="margin-top:2px">Confirmamos a cobertura do piloto antes de qualquer cobrança.</p>`}
+  <span class="lbl">Prazo da sua negociação</span><div class="opt">${PRAZOS.map(x=>chip('prazo',x,b.prazo)).join('')}</div>
+  <span class="lbl">Quanto você gastou ou perdeu na última compra de carro, com mecânico, vistoria ou conserto depois? (opcional)</span><div class="opt">${GASTOS.map(x=>chip('gasto',x,b.gasto)).join('')}</div>
+  <button class="chk" aria-pressed="${b.lgpd}" data-act="lgpd"><span class="box">${b.lgpd?ic.ok.replace(/16/g,'13'):''}</span><span>Li e aceito os <u>Termos de Uso</u> e a <u>Política de Privacidade</u>. Meus dados são usados só para este serviço, conforme a LGPD.</span></button>`,
+  cta:'Ver preço e escopo',act:'next',dis:!cadOk()};}
+ if(s===1) return {eye:'Passo 2 de 7',t:'Preço fechado, escopo claro',
+  body:`<div class="card"><h4>Inspeção pré-compra</h4><div class="big">${brl(price())} <small>por carro</small></div>
+   <p class="note">Valor total, sem taxa escondida. Você vê o preço antes de qualquer cobrança.</p></div>
+  <div class="card"><h4>O que está incluído</h4><ul class="ck yes">
+   ${['Visita de avaliador independente no endereço do carro','Checklist de 8 grupos, fotos e scanner OBD-II','Medição de pintura com medidor de tinta','Relatório em linguagem simples, com próximos passos','Suporte e canal de contestação'].map(x=>`<li>${ic.ok}<span>${x}</span></li>`).join('')}</ul></div>
+  <div class="card"><h4>O que não está incluído</h4><ul class="ck no">
+   ${['Desmontagem ou testes que dependam de oficina','Garantia contra defeitos futuros'].map(x=>`<li>${ic.x}<span>${x}</span></li>`).join('')}</ul></div>
+  <button class="car" aria-pressed="${b.hist}" data-act="hist"><span style="flex:1"><b>Adicionar consulta de histórico (R$ 35)</b><small>Débitos, multas, sinistro e leilão. Opcional, em teste.</small></span><span class="tag ${b.hist?'ok':'nv'}">${b.hist?'Incluída':'Adicionar'}</span></button>
+  <div class="card"><h4>Referências de mercado consultadas em 21/11/2026</h4>
+   <div class="row"><span>AnyCar (completa)</span><span>R$ 499,90</span></div><div class="row"><span>Garage84 (pré-compra)</span><span>R$ 690</span></div><div class="row"><span>Super Visão (Certicar)</span><span>R$ 450</span></div>
+   <p class="note">Escopos diferentes. Compare o que cada um inclui.</p></div>`,
+  cta:'Continuar',act:'next'};
+ if(s===2){const c=carName();return {eye:'Passo 3 de 7',t:'Combine o acesso com o vendedor',
+  body:`<p class="sub">O avaliador só é acionado depois que o vendedor autoriza a visita. Isso evita deslocamento perdido e cancelamento.</p>
+  <div class="msg">“Olá! Tenho interesse no ${c}. Posso levar um avaliador independente para uma inspeção de cerca de 2 horas, ${b.prazo.toLowerCase()}? Fica em ${b.bairro}, São Paulo, certo?”</div>
+  ${b.seller==='idle'?`<button class="btn ghost" data-act="seller" data-v="sent">Enviar mensagem pelo WhatsApp</button>`:''}
+  ${b.seller==='sent'?`<div class="card"><h4>Status</h4><span class="tag warn">Aguardando o vendedor</span><p class="note">Avisamos você assim que ele responder. Normalmente leva poucas horas (no protótipo, alguns segundos).</p></div>`:''}
+  ${b.seller==='no'?`<div class="card"><h4>Status</h4><span class="tag crit">Vendedor recusou</span><p class="note">Nenhuma cobrança foi feita. Você pode propor outro horário ou cancelar sem custo.</p></div><button class="btn ghost" data-act="seller" data-v="idle">Propor outro horário ao vendedor</button><button class="btn ghost" data-act="restartB" style="margin-top:8px">Cancelar o pedido sem custo</button>`:''}
+  ${b.seller==='ok'?`<div class="card"><h4>Status</h4><span class="tag ok">Visita autorizada</span><p class="note">${b.bairro} · ${b.prazo}. Você pode seguir para o pagamento.</p></div>`:''}`,
+  cta:'Ir para o pagamento',act:'next',dis:b.seller!=='ok'};}
+ if(s===3) return {eye:'Passo 4 de 7',t:'Pagamento protegido',
+  body:`<div class="card"><h4>Resumo</h4><div class="row"><span>${carName()}</span><span>${b.cad.km?(+b.cad.km).toLocaleString('pt-BR')+' km':''}</span></div><div class="row"><span>Local</span><span>${b.bairro}</span></div><div class="row"><span>Inspeção</span><span>R$ 450</span></div>${b.hist?'<div class="row"><span>Histórico veicular</span><span>R$ 35</span></div>':''}<div class="row"><span><b>Total</b></span><span><b>${brl(price())}</b></span></div></div>
+  <span class="lbl">Forma de pagamento</span><div class="opt">${['Pix','Cartão de crédito'].map(x=>chip('pay',x,b.pay)).join('')}</div>
+  <div class="card" style="margin-top:14px"><h4>Como seu dinheiro fica protegido</h4><ul class="ck yes">
+   <li>${ic.ok}<span>O valor fica retido na plataforma.</span></li><li>${ic.ok}<span>O avaliador só recebe depois de você receber e validar o relatório.</span></li><li>${ic.ok}<span>Se o laudo vier inconsistente, você contesta e a plataforma revisa.</span></li></ul></div>
+  <div class="card"><h4>Política de cancelamento e reembolso</h4><ul class="ck yes">
+   <li>${ic.ok}<span>Você cancela até 2 h antes da visita: reembolso integral.</span></li>
+   <li>${ic.ok}<span>Vendedor desmarca ou o carro não está no local: reembolso integral.</span></li>
+   <li>${ic.ok}<span>Avaliador não comparece: reembolso integral ou nova visita com prioridade.</span></li>
+   <li>${ic.ok}<span>Laudo contestado: o valor fica retido até a revisão da coordenação.</span></li></ul></div>
+  <button class="chk" aria-pressed="${b.pol}" data-act="pol" style="margin-top:0"><span class="box">${b.pol?ic.ok.replace(/16/g,'13'):''}</span><span>Li e concordo com a política de cancelamento e reembolso.</span></button>`,
+  cta:`Pagar ${brl(price())}`,act:'pay',dis:!b.pol};
+ if(s===4){const T=[['Pagamento confirmado','Valor retido até a entrega do relatório'],['Avaliador aceitou o serviço','Carlos M. · 12 anos de experiência · aceitou local, janela e repasse (exemplo)'],['A caminho do carro','Chega em cerca de 25 min'],['Inspeção em andamento','Checklist guiado com fotos'],['Relatório entregue','Revisado pela coordenação']];
+  return {eye:'Passo 5 de 7',t:b.track>=4?'Seu relatório está pronto':'Acompanhe a inspeção',
+  body:`<div class="card"><h4>${carName()} · ${b.bairro}</h4><ul class="tl">${T.map((x,i)=>`<li class="${i<b.track?'done':i===b.track?'cur':''}"><span class="dot">${i<b.track?ic.ok.replace('16','11').replace('16','11'):''}</span><span><b>${x[0]}</b><small>${x[1]}</small></span></li>`).join('')}</ul></div>
+  <p class="note">Você recebe um aviso a cada etapa. Dúvidas? Fale com a coordenação pelo WhatsApp.</p>`,
+  cta:b.track>=4?'Abrir relatório':'Inspeção em andamento…',act:'next',dis:b.track<4};}
+ if(s===5) return {eye:'Passo 6 de 7',t:'Relatório da inspeção',
+  body:`<div class="card"><div class="lhead"><div><b>Laudo AC-2026-0147</b>${carName()} · ${b.cad.km?(+b.cad.km).toLocaleString('pt-BR')+' km':''}</div><div style="text-align:right"><b>12/12/2026</b>${b.bairro}</div></div>
+   <div class="lhead" style="margin:0"><div><b>Carlos M.</b>Avaliador · 12 anos de experiência</div><div style="text-align:right"><span class="tag ok">Revisado</span><br>pela coordenação</div></div></div>
+  <div class="veredito"><span class="tag warn">Veredito do avaliador</span><div class="big">Negocie antes de fechar</div><p class="note" style="color:var(--text)">1 ponto crítico, 2 de atenção e 5 sistemas sem problema. Reparos estimados entre R$ 1.800 e R$ 2.600, um argumento para negociar o preço.</p></div>
+  <div class="acts"><button class="btn ghost" data-act="toast" data-v="PDF do laudo gerado e salvo no seu celular.">${ic.pdf} Baixar PDF</button><button class="btn ghost" data-act="toast" data-v="Link do laudo copiado. Válido por 30 dias.">${ic.share} Compartilhar</button></div>
+  <div class="card"><h4>Estado por sistema</h4><div class="sys">${SYS.map(x=>`<span><i style="background:var(--${x[1]})"></i>${x[0]}</span>`).join('')}</div></div>
+  <div class="card"><h4>Onde estão os achados</h4>${DIAG}</div>
+  <div class="card"><h4>Achados</h4>${REL.map((r,i)=>`<div class="find"><div class="mk ${r[0]}">${i<3?i+1:ic.ok}${r[3]?`<small>${r[3]} fotos</small>`:''}</div><div><span class="tag ${r[0]}">${kind[r[0]][0]}</span><b style="margin-top:4px">${r[1]}</b><p>${r[2]}</p></div></div>`).join('')}</div>
+  <div class="card"><h4>O que não deu para verificar</h4><ul class="ck no">${LIMITES.map(x=>`<li>${ic.x}<span>${x}</span></li>`).join('')}</ul></div>
+  <div class="card"><h4>Próximos passos sugeridos</h4><ul class="ck yes"><li>${ic.ok}<span>Orçar o reparo do vazamento e usar o valor para negociar o preço.</span></li><li>${ic.ok}<span>Pedir ao vendedor a nota do reparo de pintura.</span></li><li>${ic.ok}<span>Considerar a troca de pneus no cálculo.</span></li></ul></div>
+  <div class="card"><h4>Ficou com dúvida ou discorda de algo?</h4>
+   ${b.rel===''?`<button class="btn ghost sm" data-act="rel" data-v="duvida">Tirar dúvida com o avaliador</button><button class="btn ghost sm" data-act="rel" data-v="contesta" style="margin-top:8px">Contestar o laudo</button>`:''}
+   ${b.rel==='duvida'?`<span class="tag ok">Dúvida enviada</span><p class="note">O avaliador responde pelo WhatsApp, com a coordenação acompanhando.</p>`:''}
+   ${b.rel==='contesta'?`<span class="tag warn">Contestação registrada</span><p class="note">A coordenação revisa o laudo e pode pedir nova análise técnica. Você recebe a resposta em até 48 h. O valor só é repassado ao avaliador depois dessa revisão.</p>`:''}</div>
+  <p class="note">Laudo ilustrativo. No serviço real, cada achado traz as fotos tiradas pelo avaliador.</p>`,
+  cta:'Responder 4 perguntas rápidas',act:'next'};
+ const f=b.fb, ready=f.entendeu&&f.decisao&&f.recontrata&&f.preco;
+ if(b.fbDone) return {eye:'Obrigado',t:'Seu feedback foi registrado',
+  body:`<p class="sub">Essas respostas alimentam as hipóteses do piloto. Veja o efeito na aba <b>Piloto</b>, à esquerda.</p>
+  <div class="card"><h4>Suas avaliações</h4><div class="row"><span><b>${carName()}</b><br><small style="color:var(--mute)">${b.bairro} · laudo disponível para consulta e para a revenda</small></span><span>${brl(price())}</span></div></div>
+  <div class="card"><h4>O que mede cada resposta</h4><ul class="ck yes"><li>${ic.ok}<span>Compreensão: o relatório é entendido por leigos?</span></li><li>${ic.ok}<span>Decisão: o laudo muda o que o comprador faz?</span></li><li>${ic.ok}<span>Recontratação: a média de 1,7 inspeções por comprador se sustenta?</span></li><li>${ic.ok}<span>Preço: a disposição a pagar chega perto de R$ 450?</span></li></ul></div>`,
+  cta:'Recomeçar como novo comprador',act:'restartB'};
+ return {eye:'Passo 7 de 7',t:'O relatório ajudou você?',
+  body:`<span class="lbl q">Você entendeu os principais achados?</span><div class="opt">${['Tudo','Quase tudo','Pouco'].map(x=>chip('fb.entendeu',x,f.entendeu)).join('')}</div>
+  <span class="lbl">O que você faria com esse laudo?</span><div class="opt">${['Compraria','Negociaria','Desistiria'].map(x=>chip('fb.decisao',x,f.decisao)).join('')}</div>
+  <span class="lbl">Contrataria de novo para outro carro da sua busca?</span><div class="opt">${['Sim','Talvez','Não'].map(x=>chip('fb.recontrata',x,f.recontrata)).join('')}</div>
+  <span class="lbl">R$ 450 foi...</span><div class="opt">${['Barato','Justo','Caro'].map(x=>chip('fb.preco',x,f.preco)).join('')}</div>`,
+  cta:'Enviar feedback',act:'fb',dis:!ready};
+}
+
+/* ---------- avaliador ---------- */
+const ASTEPS=['Oportunidades','Detalhe e aceite','Checklist','Laudo enviado'];
+function aScreen(){
+ const a=S.a,s=a.step,o=OPPS[a.opp];
+ if(a.reg!==true){
+  if(a.reg==='pend') return {eye:'Cadastro do avaliador',t:'Cadastro em análise',
+   body:`<div class="card"><h4>Status</h4><span class="tag warn">Em validação</span><p class="note">A coordenação confere experiência e credenciais e confirma que você segue o protocolo de inspeção. Prazo médio: 2 dias úteis (no protótipo, alguns segundos).</p></div>`,hideCta:true};
+  return {eye:'Cadastro do avaliador',t:'Seja um avaliador AutoCheck',
+   body:`<p class="sub">Receba pedidos de inspeção perto de você, com escopo e repasse claros antes de aceitar.</p>
+   <span class="lbl">Experiência na área automotiva</span><div class="opt">${['Até 5 anos','5 a 10 anos','Mais de 10 anos'].map(x=>chip('a.exp',x,a.exp)).join('')}</div>
+   <span class="lbl">Especialidade principal</span><div class="opt">${['Mecânica','Elétrica','Lataria e pintura','Geral'].map(x=>chip('a.esp',x,a.esp)).join('')}</div>
+   <button class="car" aria-pressed="${a.decl}" data-act="decl" style="margin-top:14px"><span><b>Declaro independência</b><small>Não tenho vínculo com revendas nem com vendedores dos carros que vou avaliar.</small></span><span class="tag ${a.decl?'ok':'nv'}">${a.decl?'Declarado':'Declarar'}</span></button>
+   <p class="note">Na versão real, você envia também documento e comprovação de experiência.</p>`,
+   cta:'Enviar para validação',act:'regenv',dis:!(a.exp&&a.esp&&a.decl)};
+ }
+ if(s===0) return {eye:'Avaliador',t:'Inspeções perto de você',
+  body:`<div class="earn"><div><b>R$ 1.890</b><small>ganhos em dezembro</small></div><div><b>6</b><small>inspeções feitas</small></div><div><b>4,9 ★</b><small>nota dos clientes</small></div></div>
+  <p class="sub">Você vê local, escopo e repasse antes de aceitar. Aceite só o que cabe na sua agenda.</p>
+  ${OPPS.map((x,i)=>`<button class="opp" data-act="opp" data-v="${i}"><div class="top2"><b>${x.car}</b><span class="val">R$ 315</span></div><small>${x.l} · ${x.km}</small><small>${x.j} · cerca de 2 h</small></button>`).join('')}
+  <p class="note">Repasse líquido por inspeção concluída, sem desconto de taxa depois. Ganhos e nota são de exemplo.</p>`,hideCta:true};
+ if(s===1) return {eye:'Avaliador',t:o.car,
+  body:`<div class="card"><h4>Serviço</h4><div class="big" style="color:var(--ok)">R$ 315 <small>repasse</small></div>
+   <div class="row"><span>Local</span><span>${o.l}</span></div><div class="row"><span>Janela</span><span>${o.j}</span></div><div class="row"><span>Duração</span><span>1h30 a 2h</span></div><div class="row"><span>Acesso</span><span class="ok-ico">Autorizado pelo vendedor</span></div></div>
+  <div class="card"><h4>Escopo</h4><ul class="ck yes"><li>${ic.ok}<span>Checklist de 8 grupos com fotos</span></li><li>${ic.ok}<span>Medidor de tinta e scanner OBD-II (kit AutoCheck)</span></li><li>${ic.ok}<span>Registro do que não foi possível verificar</span></li></ul></div>
+  <div class="card"><h4>Pagamento</h4><p class="note" style="margin:0;color:var(--text)">Liberado depois que a coordenação valida o laudo. Você declara qualquer conflito de interesse com o vendedor antes de aceitar.</p></div>`,
+  cta:'Aceitar serviço',act:'aNext'};
+ if(s===2){const done=ITENS.filter(i=>a.it[i]).length,all=done===ITENS.length;
+  return {eye:'Avaliador · Inspeção',t:'Checklist guiado',
+  body:`<div class="bar"><i style="width:${done/ITENS.length*100}%"></i></div><p class="note" style="margin:0 0 6px">${done} de ${ITENS.length} grupos registrados</p>
+  ${ITENS.map((it,i)=>`<div class="ci"><span>${it}</span><button class="cam" aria-pressed="${!!a.foto[i]}" data-act="foto" data-i="${i}" aria-label="Foto de ${it}">${ic.cam.replace(/22/g,'15')}</button><div class="seg">${['ok','warn','crit','nv'].map(k=>`<button class="k-${k}" aria-pressed="${a.it[it]===k}" data-act="ci" data-i="${i}" data-v="${k}" aria-label="${it}: ${kind[k][0]}">${kind[k][0]==='Atenção'?'Aten.':kind[k][0]==='Crítico'?'Crít.':kind[k][0]}</button>`).join('')}</div></div>`).join('')}
+  <p class="note">${Object.values(a.foto).filter(Boolean).length} de ${ITENS.length} grupos com foto. N/V é “não verificável”: registre o motivo.</p>`,
+  cta:'Enviar laudo',act:'aNext',dis:!all};}
+ return {eye:'Avaliador',t:'Laudo enviado',
+  body:`<div class="card"><h4>Status do repasse</h4><ul class="tl"><li class="done"><span class="dot">${ic.ok}</span><span><b>Laudo enviado</b><small>Checklist, fotos e limitações</small></span></li><li class="cur"><span class="dot"></span><span><b>Revisão da coordenação</b><small>Completude e consistência</small></span></li><li><span class="dot"></span><span><b>Repasse de R$ 315</b><small>Liberado após a validação</small></span></li></ul></div>
+  <p class="sub">Cada laudo concluído alimenta o tempo total gasto e a remuneração percebida por esforço, que o piloto vai medir.</p>`,
+  cta:'Voltar às oportunidades',act:'restartA'};
+}
+
+/* ---------- render do celular ---------- */
+function renderPhone(){
+ const buyer=S.tab==='buyer';
+ const sc=buyer?bScreen():aScreen();
+ const st=buyer?S.b.step:S.a.step, total=buyer?BSTEPS.length:ASTEPS.length;
+ const canBack=buyer?(S.b.step>0&&!S.b.fbDone):S.a.step>0&&!S.a.sent;
+ $('#screen').innerHTML=`
+  <div class="sbar"><span>9:41</span><span class="ico">${ic.sig}${ic.wifi}${ic.bat}</span></div>
+  <div class="top">${canBack?`<button class="back" data-act="back" aria-label="Voltar">${ic.back}</button>`:''}<span class="logo">${ic.mark}<span>Auto<em>Check</em></span></span><span class="role">${buyer?'Comprador':'Avaliador'}</span></div>
+  <div class="prog" aria-hidden="true">${Array.from({length:total},(_,i)=>`<i class="${i<=Math.min(st,total-1)?'on':''}"></i>`).join('')}</div>
+  <div class="body" id="body"><div class="eyebrow">${sc.eye}</div><h2 class="t1">${sc.t}</h2>${sc.body}</div>
+  ${S.toast?`<div class="toast" role="status">${S.toast}</div>`:''}
+  ${sc.hideCta?'':`<div class="foot"><button class="btn" data-act="${sc.act}" ${sc.dis?'disabled':''}>${sc.cta}</button></div>`}`;
+}
+
+/* ---------- lateral ---------- */
+const HIPO=[
+ ['H1','O comprador paga pela inspeção?','Registrar aceite e recusa com preço explícito.'],
+ ['H2','Há avaliador disponível no prazo?','Medir pedido, aceite, visita e entrega.'],
+ ['H3','O relatório ajuda a decidir?','Pedir ao comprador que explique os achados.'],
+ ['H4','Compensa para o avaliador?','Aceite, tempo total e remuneração percebida.'],
+ ['H5','A inspeção ocorre no local?','Recusas do vendedor e itens não verificáveis.'],
+ ['H6','A transação sustenta a operação?','Comissão menos custos diretos e CAC por serviço.'],
+ ['H7','O padrão técnico gera confiança?','Revisão de laudos e contestações.']];
+function demoPanel(){
+ const b=S.b,a=S.a,D=[];
+ if(S.tab==='buyer'){
+  if(b.step===0) D.push(['fillcar','','Preencher o cadastro com dados de exemplo']);
+  if(b.step===2&&b.seller==='sent'){D.push(['seller','ok','Vendedor autoriza a visita']);D.push(['seller','no','Vendedor recusa a visita'])}
+  if(b.step===4&&b.track<4) D.push(['track','','Avançar a inspeção para a próxima etapa']);
+ }else{
+  if(a.reg==='pend') D.push(['aprova','','Coordenação aprova o cadastro']);
+  if(a.reg===true&&a.step===2) D.push(['fill','','Preencher o checklist com um exemplo']);
+ }
+ return `<div class="panel demo"><h3>Modo demonstração</h3><p style="font-size:14px">As respostas do vendedor, da inspeção e da coordenação chegam sozinhas em poucos segundos. Use estes atalhos para adiantar ou testar outro caminho, como a recusa do vendedor.</p>${D.length?D.map(d=>`<button class="dbtn" data-act="${d[0]}" data-v="${d[1]}">▸ ${d[2]}</button>`).join(''):`<p class="note" style="margin-top:8px">Nenhuma ação externa nesta tela. Siga pelo celular.</p>`}</div>`;
+}
+function renderSide(){
+ $('#tabs').innerHTML=[['buyer','Comprador'],['eval','Avaliador'],['pilot','Piloto']].map(([k,n])=>`<button class="tab" role="tab" aria-selected="${S.tab===k}" data-act="tab" data-v="${k}">${n}</button>`).join('');
+ let h='';
+ if(S.tab==='buyer'||S.tab==='eval'){
+  const list=S.tab==='buyer'?BSTEPS:ASTEPS, cur=S.tab==='buyer'?(S.b.fbDone?7:S.b.step):S.a.step;
+  h=`${demoPanel()}<div class="panel"><h3>${S.tab==='buyer'?'Fluxo do comprador':'Fluxo do avaliador'}</h3><ol class="steps">${list.map((x,i)=>`<li class="${i===cur?'on':i<cur?'done':''}"><span class="n">${i<cur?'✓':i+1}</span>${x}</li>`).join('')}</ol></div>
+  <div class="panel"><h3>Por que o protótipo é assim</h3><div class="reco">
+   <div><b>Vertical</b>Um fluxo completo, ponta a ponta, em vez de muitas telas rasas.</div>
+   <div><b>Para uso real</b>Navegável e compartilhável: dá para entregar a um usuário e observar.</div>
+   <div><b>Preço antes do aceite</b>Comprador vê R$ 450 e avaliador vê o repasse de R$ 315.</div>
+   <div><b>Acesso confirmado</b>Só se paga depois que o vendedor autoriza a visita.</div>
+   <div><b>Limites explícitos</b>O relatório diz o que não foi verificado.</div>
+   <div><b>Mede o que importa</b>As perguntas finais alimentam a hipótese de 1,7 inspeções.</div></div></div>`;
+ }else{
+  const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+  h=`<div class="panel"><h3>Respostas desta demonstração</h3>
+   <div class="kpis"><div class="kpi"><b>${LOG.pedidos}</b><small>pedidos feitos</small></div><div class="kpi"><b>${LOG.contratacoes}</b><small>contratações pagas</small></div>
+   <div class="kpi"><b>${pct(LOG.entendeu,LOG.fbs)}</b><small>entenderam “tudo”</small></div><div class="kpi"><b>${pct(LOG.recontrata,LOG.fbs)}</b><small>contratariam de novo</small></div></div>
+   <p class="note" style="margin:0">Os números vêm só das respostas dadas neste navegador, para ensaiar a coleta. No piloto, vêm de compradores reais.</p></div>
+  <div class="panel"><h3>Hipótese principal: 1,7 inspeções por comprador</h3><p>A compra de carro é eventual. Sem repetição, a conta deixa de fechar: com uma inspeção por comprador, o resultado do ano 1 a R$ 450 vira prejuízo de R$ 12,6 mil. O piloto separa compradores únicos, novas inspeções na mesma busca e custo de aquisição.</p></div>
+  <div class="panel"><h3>Economia de uma inspeção de R$ 450</h3>
+   <div class="splitbar" role="img" aria-label="Divisão de R$ 450: repasse 315, custos 44, contribuição 91"><div style="flex:315;background:#a0a0b0">Avaliador R$ 315</div><div style="flex:44;background:#f5b83d"></div><div style="flex:91;background:#3ddc97">R$ 91</div></div>
+   <div class="legend"><span><i style="background:#a0a0b0"></i>Repasse 70%</span><span><i style="background:#f5b83d"></i>Gateway, nuvem, perdas e impostos R$ 44</span><span><i style="background:#3ddc97"></i>Contribuição R$ 91</span></div>
+   <div class="reco" style="margin-top:12px"><div><b>CAC R$ 48</b>por comprador</div><div><b>LTV/CAC 3,22x</b>contribuição R$ 154,70 por comprador</div><div><b>Equilíbrio</b>120 inspeções por mês, no 5º mês</div><div><b>Payback da implantação</b>cerca do mês 14 (estimativa)</div></div></div>
+  <div class="panel"><h3>Caixa e contingência</h3><p>Aporte de R$ 65 mil, com caixa mínimo de R$ 3,6 mil no mês 4. Para manter a reserva de R$ 16 mil, o capital sobe para R$ 77,4 mil. Meta: pedir esse valor e liberar o desenvolvimento por etapas.</p></div>
+  <div class="panel"><h3>Hipóteses que o piloto vai testar</h3><ul style="list-style:none;padding:0">${HIPO.map(x=>`<li style="margin:0 0 8px"><b style="color:var(--pink)">${x[0]}</b> ${x[1]} <span style="color:var(--mute)">${x[2]}</span></li>`).join('')}</ul></div>`;
+ }
+ h+=`<button class="reset" data-act="reset">Reiniciar a demonstração</button>`;
+ $('#side-body').innerHTML=h;
+}
+const render=()=>{renderPhone();renderSide()};
+
+/* ---------- respostas automáticas (simulam vendedor, inspeção e coordenação) ---------- */
+let TIMERS=[];
+const later=(fn,ms)=>TIMERS.push(setTimeout(()=>{fn();render()},ms));
+const clearTimers=()=>{TIMERS.forEach(clearTimeout);TIMERS=[]};
+const toast=(m)=>{S.toast=m;clearTimeout(window._tt);window._tt=setTimeout(()=>{S.toast='';render()},2600)};
+function autoTrack(){later(()=>{if(S.b.step===4&&S.b.track<4){S.b.track++;if(S.b.track<4)autoTrack();else toast('Seu relatório está pronto.')}},1800)}
+/* ---------- ações ---------- */
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]'); if(!el) return;
+ const act=el.dataset.act,v=el.dataset.v,b=S.b,a=S.a;
+ const top=()=>{const bd=$('#body');if(bd)bd.scrollTop=0};
+ switch(act){
+  case 'tab': S.tab=v; S.toast=''; break;
+  case 'set': {const k=el.dataset.k; if(k.startsWith('fb.')) b.fb[k.slice(3)]=v; else if(k.startsWith('a.')) a[k.slice(2)]=v; else b[k]=v; break;}
+  case 'fillcar': b.lgpd=true; b.cidade='São Paulo – SP'; b.bairro='Pinheiros'; b.cad={nome:'Marina Souza',whats:'(11) 98765-4321',modelo:'Honda Civic EXL',ano:'2016',km:'88000',preco:'82900',placa:'ABC1D23',link:'https://exemplo.com/anuncio/civic-exl-2016'}; break;
+  case 'hist': b.hist=!b.hist; break;
+  case 'seller': b.seller=v;
+   if(v==='sent'){later(()=>{if(S.b.step===2&&S.b.seller==='sent'){S.b.seller='ok';toast('O vendedor autorizou a visita.')}},3500)}
+   if(v==='ok'||v==='no') clearTimers();
+   break;
+  case 'espera': b.espera=true; break;
+  case 'rel': b.rel=v; break;
+  case 'regenv': a.reg='pend'; later(()=>{if(S.a.reg==='pend'){S.a.reg=true;toast('Cadastro aprovado. Bem-vindo à rede AutoCheck.')}},3500); break;
+  case 'aprova': a.reg=true; break;
+  case 'decl': a.decl=!a.decl; break;
+  case 'lgpd': b.lgpd=!b.lgpd; break;
+  case 'pol': b.pol=!b.pol; break;
+  case 'foto': {const i=+el.dataset.i;a.foto[i]=!a.foto[i];break;}
+  case 'toast': toast(v); break;
+  case 'next': if(b.step===0){LOG.pedidos++;if(b.gasto)LOG.gastos[b.gasto]=(LOG.gastos[b.gasto]||0)+1;save()} b.step++; top(); break;
+  case 'pay': LOG.contratacoes++;save();b.step++;b.track=0;top();autoTrack();break;
+  case 'track': b.track=Math.min(4,b.track+1); break;
+  case 'fb': b.fbDone=true;LOG.fbs++;if(b.fb.entendeu==='Tudo')LOG.entendeu++;if(b.fb.recontrata==='Sim')LOG.recontrata++;save();break;
+  case 'restartB': clearTimers(); S.b=fresh().b; top(); break;
+  case 'back': if(S.tab==='buyer'){clearTimers();b.step--;if(b.step===2)b.seller='idle'}else a.step--; top(); break;
+  case 'opp': a.opp=+v;a.step=1;top();break;
+  case 'aNext': a.step++; if(a.step===3)a.sent=true; top(); break;
+  case 'ci': {const it=ITENS[+el.dataset.i];a.it[it]=v;break;}
+  case 'fill': ITENS.forEach((it,i)=>{a.it[it]=['crit','warn','warn','ok','ok','ok','ok','ok'][i];a.foto[i]=true}); break;
+  case 'restartA': {const r=a.reg;S.a=fresh().a;S.a.reg=r;break;}
+  case 'reset': clearTimers(); clearTimeout(window._tt); S=fresh(); LOG={pedidos:0,contratacoes:0,fbs:0,entendeu:0,recontrata:0,gastos:{},decisoes:{}}; save(); break;
+ }
+ const sc=$('#body'),pos=sc?sc.scrollTop:0;
+ render(); const nb=$('#body'); if(nb&&!['next','pay','back','opp','aNext','restartB','restartA','reset','tab'].includes(act)) nb.scrollTop=pos;
+});
+/* digitação nos campos do cadastro do carro: atualiza o estado sem redesenhar (mantém o foco) */
+document.addEventListener('input',e=>{
+ const f=e.target.dataset&&e.target.dataset.f; if(!f) return;
+ let v=e.target.value;
+ if(f==='bairro'){S.b.bairro=v;const bt=document.querySelector('.foot .btn');if(bt)bt.disabled=!cadOk();return}
+ if(f==='whats'){v=maskTel(v);e.target.value=v}
+ if(['ano','km','preco'].includes(f)){v=v.replace(/\D/g,'');e.target.value=v}
+ S.b.cad[f]=v;
+ const er=fieldErr(f,v),sm=document.querySelector(`[data-err="${f}"]`);
+ if(sm) sm.textContent=er; e.target.classList.toggle('bad',!!er);
+ const btn=document.querySelector('.foot .btn');
+ if(btn) btn.disabled=!cadOk();
+});
+/* Links diretos para uma tela: #tela-pedido, #tela-escopo, #tela-relatorio, #tela-checklist, #tela-aceite, #tela-avaliador */
+(function(){
+ const h=(location.hash||'').replace('#','');
+ const m={'tela-pedido':()=>{},'tela-escopo':()=>{S.b.step=1},'tela-relatorio':()=>{S.b.step=5;S.b.seller='ok'},
+  'tela-checklist':()=>{S.tab='eval';S.a.reg=true;S.a.step=2;ITENS.forEach((it,i)=>{S.a.it[it]=['crit','warn','warn','ok','ok','ok','ok','ok'][i];S.a.foto[i]=true})},'tela-avaliador':()=>{S.tab='eval'},'tela-aceite':()=>{S.tab='eval';S.a.reg=true;S.a.step=1}};
+ if(m[h]){S.b.bairro='Pinheiros';S.b.lgpd=true;S.b.pol=true;S.b.cad={nome:'Marina Souza',whats:'(11) 98765-4321',modelo:'Honda Civic EXL',ano:'2016',km:'88000',preco:'82900',placa:'ABC1D23',link:''};m[h]()}
+})();
+render();
+</script>
+</body>
+</html>
