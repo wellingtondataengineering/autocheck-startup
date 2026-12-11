@@ -173,6 +173,7 @@ ul.ck li svg{flex:none;margin-top:3px}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 .login-hero{display:flex;justify-content:center;margin:18px 0 10px}.login-hero svg{width:64px;height:64px}
 .lnk{background:none;border:0;padding:0;color:var(--pink,#ED145B);font:inherit;text-decoration:underline;cursor:pointer}
+.role-card{border-color:var(--pink-soft)}
 </style>
 </head>
 <body>
@@ -224,7 +225,7 @@ const LIMITES=['Câmbio sob carga em subida não foi testado no local.','Parte i
 /* ---------- estado ---------- */
 const fresh=()=>({tab:'buyer',
  b:{step:0,cad:{nome:'',whats:'',modelo:'',ano:'',km:'',preco:'',placa:'',link:''},lgpd:false,pol:false,rel:'',cidade:'São Paulo – SP',espera:false,bairro:'',prazo:'Até 48 h',gasto:'',hist:false,seller:'idle',pay:'Pix',track:0,fb:{entendeu:'',decisao:'',recontrata:'',preco:''},fbDone:false},
- a:{reg:false,exp:'',esp:'',decl:false,f:{nome:'',whats:'',area:'',pix:''},raio:'',disp:[],equip:[],doc:false,proto:false,step:0,opp:0,it:{},foto:{},sent:false},toast:'',
+ a:{reg:false,exp:'',esp:'',decl:false,f:{nome:'',whats:'',area:'',pix:''},raio:'',disp:[],equip:[],doc:false,proto:false,step:0,opp:0,it:{},foto:{},sent:false},toast:'',entry:false,
  auth:{b:{ok:false,fone:'',code:'',sent:false,err:''},a:{ok:false,fone:'',code:'',sent:false,err:''}}});
 const CODE='482913';
 let S=fresh();
@@ -411,6 +412,14 @@ function aScreen(){
 }
 
 /* ---------- render do celular ---------- */
+function welcomeScreen(){
+ return `<div class="login-hero">${ic.mark}</div><h2 class="t1" style="text-align:center">Bem-vindo à Auto<em style="font-style:normal;color:var(--pink)">Check</em></h2>
+ <p class="sub" style="text-align:center">O laudo independente antes de você fechar a compra de um carro usado.</p>
+ <p class="lbl" style="margin-top:18px">Primeiro acesso: como você quer usar?</p>
+ <button class="car role-card" data-act="entry" data-v="buyer"><span><b>Quero inspecionar um carro</b><small>Cadastre o carro que você escolheu e receba um avaliador independente no local.</small></span><span class="tag ok">Comprador</span></button>
+ <button class="car role-card" data-act="entry" data-v="eval" style="margin-top:10px"><span><b>Quero ser avaliador</b><small>Mecânico ou especialista: receba inspeções perto de você, com repasse claro.</small></span><span class="tag warn">Avaliador</span></button>
+ <p class="note" style="text-align:center;margin-top:18px">Já tem conta? <button class="lnk" data-act="entry" data-v="login">Entrar</button></p>`;
+}
 function loginScreen(role){
  const L=S.auth[role],buyer=role==='b',fe=fieldErr('whats',L.fone);
  return {eye:'Acesso',t:'Entre na AutoCheck',
@@ -419,14 +428,15 @@ function loginScreen(role){
   ${L.sent?`<span class="lbl">Código de 6 dígitos</span><input class="fld${L.err?' bad':''}" data-lf="code" value="${L.code}" placeholder="••••••" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="letter-spacing:6px;font-size:20px;text-align:center"><small class="err" data-lerr="code">${L.err}</small>
   <p class="note">Enviado para ${L.fone}. <button class="lnk" data-act="lchange">Trocar número</button> · <button class="lnk" data-act="lsend">Reenviar código</button></p>`:''}
   <p class="note" style="margin-top:14px">Ao continuar, você aceita os Termos de uso e a Política de Privacidade (LGPD). Primeira vez? Sua conta é criada agora e o cadastro vem no próximo passo.</p>`,
-  cta:L.sent?'Entrar':'Receber código pelo WhatsApp',act:L.sent?'lok':'lsend',
+  cta:L.sent?'Entrar':'Receber código pelo WhatsApp',act:L.sent?'lok':'lsend',novo:true,
   dis:L.sent?L.code.length!==6:!(L.fone&&!fe)};
 }
 function renderPhone(){
  const buyer=S.tab==='buyer', role=buyer?'b':'a', logged=S.auth[role].ok;
+ if(!logged&&!S.entry){$('#screen').innerHTML=`<div class="sbar"><span>9:41</span><span class="ico">${ic.sig}${ic.wifi}${ic.bat}</span></div><div class="body" id="body" style="padding-top:30px">${welcomeScreen()}</div>`;return}
  if(!logged){const sc=loginScreen(role);
   $('#screen').innerHTML=`<div class="sbar"><span>9:41</span><span class="ico">${ic.sig}${ic.wifi}${ic.bat}</span></div>
-  <div class="top"><span class="logo">${ic.mark}<span>Auto<em>Check</em></span></span><span class="role">${buyer?'Comprador':'Avaliador'}</span></div>
+  <div class="top"><button class="back" data-act="entry" data-v="welcome" aria-label="Voltar">${ic.back}</button><span class="logo">${ic.mark}<span>Auto<em>Check</em></span></span><span class="role">${buyer?'Comprador':'Avaliador'}</span></div>
   <div class="body" id="body"><div class="login-hero">${ic.mark}</div><div class="eyebrow">${sc.eye}</div><h2 class="t1">${sc.t}</h2>${sc.body}</div>
   ${S.toast?`<div class="toast" role="status">${S.toast}</div>`:''}
   <div class="foot"><button class="btn" data-act="${sc.act}" ${sc.dis?'disabled':''}>${sc.cta}</button></div>`;return}
@@ -454,7 +464,8 @@ const HIPO=[
 function demoPanel(){
  const b=S.b,a=S.a,D=[];
  const L=S.auth[S.tab==='buyer'?'b':'a'];
- if(S.tab!=='pilot'&&!L.ok) D.push(['lfill','','Preencher número e código de exemplo']);
+ if(S.tab!=='pilot'&&!L.ok&&!S.entry){D.push(['entry','buyer','Escolher “Quero inspecionar um carro”']);D.push(['entry','eval','Escolher “Quero ser avaliador”'])}
+ else if(S.tab!=='pilot'&&!L.ok) D.push(['lfill','','Preencher número e código de exemplo']);
  else if(S.tab==='buyer'){
   if(b.step===0) D.push(['fillcar','','Preencher o cadastro com dados de exemplo']);
   if(b.step===2&&b.seller==='sent'){D.push(['seller','ok','Vendedor autoriza a visita']);D.push(['seller','no','Vendedor recusa a visita'])}
@@ -525,13 +536,14 @@ document.addEventListener('click',e=>{
   case 'aprova': a.reg=true; break;
   case 'decl': a.decl=!a.decl; break;
   case 'adoc': a.doc=!a.doc; break;
+  case 'entry': if(v==='welcome'){S.entry=false} else {S.entry=true; if(v==='buyer'||v==='eval') S.tab=v} break;
   case 'lsend': {const L=S.auth[S.tab==='buyer'?'b':'a']; L.sent=true; L.code=''; L.err=''; toast('Código enviado para o seu WhatsApp.');
    later(()=>{if(L.sent&&!L.ok&&!L.code){L.code=CODE}},1800); break;}
   case 'lchange': {const L=S.auth[S.tab==='buyer'?'b':'a']; L.sent=false; L.code=''; L.err=''; break;}
   case 'lok': {const r=S.tab==='buyer'?'b':'a',L=S.auth[r]; if(L.code!==CODE){L.err='Código incorreto. Confira a mensagem no WhatsApp.';break}
    L.ok=true; L.err=''; if(r==='b'&&!b.cad.whats) b.cad.whats=L.fone; if(r==='a'&&!a.f.whats) a.f.whats=L.fone; toast('Você entrou na AutoCheck.'); break;}
-  case 'lfill': {const L=S.auth[S.tab==='buyer'?'b':'a']; L.fone=S.tab==='buyer'?'(11) 98765-4321':'(11) 97654-3210'; L.sent=true; L.code=CODE; L.err=''; break;}
-  case 'logout': {const r=S.tab==='buyer'?'b':'a'; S.auth[r]={ok:false,fone:'',code:'',sent:false,err:''}; break;}
+  case 'lfill': {S.entry=true; const L=S.auth[S.tab==='buyer'?'b':'a']; L.fone=S.tab==='buyer'?'(11) 98765-4321':'(11) 97654-3210'; L.sent=true; L.code=CODE; L.err=''; break;}
+  case 'logout': {const r=S.tab==='buyer'?'b':'a'; S.entry=false; S.auth[r]={ok:false,fone:'',code:'',sent:false,err:''}; break;}
   case 'aproto': a.proto=!a.proto; break;
   case 'tog': {const k=el.dataset.k,arr=a[k],ix=arr.indexOf(v); if(ix>=0) arr.splice(ix,1); else arr.push(v); break;}
   case 'fillreg': Object.assign(a.f,{nome:'Carlos Mendes',whats:'(11) 97654-3210',area:'Pinheiros',pix:'carlos.mendes@email.com'}); Object.assign(a,{exp:'Mais de 10 anos',esp:'Mecânica',raio:'Na minha zona da cidade',disp:['Manhã','Tarde','Fim de semana'],equip:['Tenho scanner OBD-II','Preciso do kit AutoCheck'],doc:true,decl:true,proto:true}); break;
@@ -582,7 +594,7 @@ document.addEventListener('input',e=>{
  const h=(location.hash||'').replace('#','');
  const m={'tela-pedido':()=>{},'tela-escopo':()=>{S.b.step=1},'tela-relatorio':()=>{S.b.step=5;S.b.seller='ok'},
   'tela-checklist':()=>{S.tab='eval';S.a.reg=true;S.a.step=2;ITENS.forEach((it,i)=>{S.a.it[it]=['crit','warn','warn','ok','ok','ok','ok','ok'][i];S.a.foto[i]=true})},'tela-avaliador':()=>{S.tab='eval'},'tela-aceite':()=>{S.tab='eval';S.a.reg=true;S.a.step=1}};
- if(m[h]){S.auth.b.ok=true;S.auth.a.ok=true;S.b.bairro='Pinheiros';S.b.lgpd=true;S.b.pol=true;S.b.cad={nome:'Marina Souza',whats:'(11) 98765-4321',modelo:'Honda Civic EXL',ano:'2016',km:'88000',preco:'82900',placa:'ABC1D23',link:''};m[h]()}
+ if(m[h]){S.entry=true;S.auth.b.ok=true;S.auth.a.ok=true;S.b.bairro='Pinheiros';S.b.lgpd=true;S.b.pol=true;S.b.cad={nome:'Marina Souza',whats:'(11) 98765-4321',modelo:'Honda Civic EXL',ano:'2016',km:'88000',preco:'82900',placa:'ABC1D23',link:''};m[h]()}
 })();
 render();
 </script>
