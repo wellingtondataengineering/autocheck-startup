@@ -222,7 +222,7 @@ const LIMITES=['Câmbio sob carga em subida não foi testado no local.','Parte i
 /* ---------- estado ---------- */
 const fresh=()=>({tab:'buyer',
  b:{step:0,cad:{nome:'',whats:'',modelo:'',ano:'',km:'',preco:'',placa:'',link:''},lgpd:false,pol:false,rel:'',cidade:'São Paulo – SP',espera:false,bairro:'',prazo:'Até 48 h',gasto:'',hist:false,seller:'idle',pay:'Pix',track:0,fb:{entendeu:'',decisao:'',recontrata:'',preco:''},fbDone:false},
- a:{reg:false,exp:'',esp:'',decl:false,step:0,opp:0,it:{},foto:{},sent:false},toast:''});
+ a:{reg:false,exp:'',esp:'',decl:false,f:{nome:'',whats:'',cpf:'',area:'',pix:''},raio:'',disp:[],equip:[],doc:false,proto:false,step:0,opp:0,it:{},foto:{},sent:false},toast:''});
 let S=fresh();
 let LOG={pedidos:0,contratacoes:0,fbs:0,entendeu:0,recontrata:0,gastos:{},decisoes:{}};
 try{const l=JSON.parse(localStorage.getItem('autocheck-log'));if(l&&typeof l.pedidos==='number')LOG=l}catch(e){}
@@ -258,6 +258,11 @@ const fieldErr=(f,v)=>{v=(v||'').trim();
  if(f==='km') return v&&+v>999999?'Quilometragem acima do esperado.':'';
  return ''};
 const maskTel=v=>{const d=v.replace(/\D/g,'').slice(0,11);if(d.length<3)return d;if(d.length<7)return `(${d.slice(0,2)}) ${d.slice(2)}`;return `(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`};
+const maskCpf=v=>{const d=v.replace(/\D/g,'').slice(0,11);return d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')};
+const aErr=(f,v)=>{v=(v||'').trim();if(f==='cpf') return v&&v.replace(/\D/g,'').length!==11?'CPF com 11 dígitos.':'';return fieldErr(f,v)};
+const afld=(f,label,ph,mode)=>{const v=S.a.f[f],er=aErr(f,v);return `<span class="lbl">${label}</span><input class="fld${er?' bad':''}" data-af="${f}" value="${v}" placeholder="${ph}" inputmode="${mode||'text'}" autocomplete="off"><small class="err" data-aerr="${f}">${er}</small>`};
+const tog=(grp,val)=>`<button class="chip" aria-pressed="${S.a[grp].includes(val)}" data-act="tog" data-k="${grp}" data-v="${val}">${val}</button>`;
+const regOk=()=>{const a=S.a;return !!(['nome','whats','cpf','area','pix'].every(f=>a.f[f].trim()&&!aErr(f,a.f[f]))&&a.exp&&a.esp&&a.raio&&a.disp.length&&a.equip.length&&a.doc&&a.decl&&a.proto)};
 const cadOk=()=>{const c=S.b.cad;return !!(['nome','whats','modelo','ano','km'].every(f=>c[f].trim()&&!fieldErr(f,c[f]))&&S.b.lgpd&&S.b.cidade==='São Paulo – SP'&&S.b.bairro.trim())};
 const fld=(f,label,ph,mode,max)=>{const v=S.b.cad[f],er=fieldErr(f,v);return `<span class="lbl">${label}</span><input class="fld${er?' bad':''}" data-f="${f}" value="${v}" placeholder="${ph}" inputmode="${mode}" ${max?`maxlength="${max}"`:''} autocomplete="off"><small class="err" data-err="${f}">${er}</small>`};
 const carName=()=>{const c=S.b.cad;return (c.modelo.trim()+' '+c.ano.trim()).trim()||'Carro'};
@@ -357,11 +362,27 @@ function aScreen(){
    body:`<div class="card"><h4>Status</h4><span class="tag warn">Em validação</span><p class="note">A coordenação confere experiência e credenciais e confirma que você segue o protocolo de inspeção. Prazo médio: 2 dias úteis (no protótipo, alguns segundos).</p></div>`,hideCta:true};
   return {eye:'Cadastro do avaliador',t:'Seja um avaliador AutoCheck',
    body:`<p class="sub">Receba pedidos de inspeção perto de você, com escopo e repasse claros antes de aceitar.</p>
+   <div class="card" style="margin-top:6px"><h4>1. Seus dados</h4>
+   ${afld('nome','Nome completo','Nome e sobrenome')}
+   ${afld('whats','WhatsApp','(11) 98765-4321','tel')}
+   ${afld('cpf','CPF (para validação e repasse)','000.000.000-00','numeric')}</div>
+   <div class="card"><h4>2. Qualificação</h4>
    <span class="lbl">Experiência na área automotiva</span><div class="opt">${['Até 5 anos','5 a 10 anos','Mais de 10 anos'].map(x=>chip('a.exp',x,a.exp)).join('')}</div>
    <span class="lbl">Especialidade principal</span><div class="opt">${['Mecânica','Elétrica','Lataria e pintura','Geral'].map(x=>chip('a.esp',x,a.esp)).join('')}</div>
-   <button class="car" aria-pressed="${a.decl}" data-act="decl" style="margin-top:14px"><span><b>Declaro independência</b><small>Não tenho vínculo com revendas nem com vendedores dos carros que vou avaliar.</small></span><span class="tag ${a.decl?'ok':'nv'}">${a.decl?'Declarado':'Declarar'}</span></button>
-   <p class="note">Na versão real, você envia também documento e comprovação de experiência.</p>`,
-   cta:'Enviar para validação',act:'regenv',dis:!(a.exp&&a.esp&&a.decl)};
+   <button class="car" aria-pressed="${a.doc}" data-act="adoc" style="margin-top:12px"><span><b>Documento e comprovação de experiência</b><small>Foto do documento e um certificado, registro em oficina ou carta de referência.</small></span><span class="tag ${a.doc?'ok':'nv'}">${a.doc?'2 arquivos':'Enviar'}</span></button></div>
+   <div class="card"><h4>3. Onde e quando você atende</h4>
+   ${afld('area','Bairro ou região de base','Ex.: Pinheiros')}
+   <span class="lbl">Distância máxima de deslocamento</span><div class="opt">${['Até 5 km','Até 10 km','Até 20 km'].map(x=>chip('a.raio',x,a.raio)).join('')}</div>
+   <span class="lbl">Disponibilidade (marque quantas quiser)</span><div class="opt">${['Manhã','Tarde','Noite','Fim de semana'].map(x=>tog('disp',x)).join('')}</div></div>
+   <div class="card"><h4>4. Equipamentos do protocolo</h4>
+   <div class="opt">${['Tenho scanner OBD-II','Tenho medidor de pintura','Preciso do kit AutoCheck'].map(x=>tog('equip',x)).join('')}</div>
+   <p class="note" style="margin:6px 0 0">O protocolo usa scanner OBD-II e medidor de espessura de pintura. Quem não tem recebe o kit da AutoCheck.</p></div>
+   <div class="card"><h4>5. Recebimento</h4>
+   ${afld('pix','Chave Pix para o repasse','CPF, e-mail ou telefone')}
+   <p class="note" style="margin:0">O repasse de 70% cai depois que o laudo é validado pela coordenação.</p></div>
+   <button class="car" aria-pressed="${a.decl}" data-act="decl"><span><b>Declaro independência</b><small>Não tenho vínculo com revendas nem com vendedores dos carros que vou avaliar.</small></span><span class="tag ${a.decl?'ok':'nv'}">${a.decl?'Declarado':'Declarar'}</span></button>
+   <button class="car" aria-pressed="${a.proto}" data-act="aproto" style="margin-top:8px"><span><b>Aceito o protocolo e a Política de Privacidade</b><small>Sigo o checklist de 8 grupos, registro fotos e limites, e autorizo o uso dos meus dados para validação (LGPD).</small></span><span class="tag ${a.proto?'ok':'nv'}">${a.proto?'Aceito':'Aceitar'}</span></button>`,
+   cta:'Enviar para validação',act:'regenv',dis:!regOk()};
  }
  if(s===0) return {eye:'Avaliador',t:'Inspeções perto de você',
   body:`<div class="earn"><div><b>R$ 1.890</b><small>ganhos em dezembro</small></div><div><b>6</b><small>inspeções feitas</small></div><div><b>4,9 ★</b><small>nota dos clientes</small></div></div>
@@ -417,6 +438,7 @@ function demoPanel(){
   if(b.step===2&&b.seller==='sent'){D.push(['seller','ok','Vendedor autoriza a visita']);D.push(['seller','no','Vendedor recusa a visita'])}
   if(b.step===4&&b.track<4) D.push(['track','','Avançar a inspeção para a próxima etapa']);
  }else{
+  if(a.reg===false) D.push(['fillreg','','Preencher o cadastro com um exemplo']);
   if(a.reg==='pend') D.push(['aprova','','Coordenação aprova o cadastro']);
   if(a.reg===true&&a.step===2) D.push(['fill','','Preencher o checklist com um exemplo']);
  }
@@ -479,6 +501,10 @@ document.addEventListener('click',e=>{
   case 'regenv': a.reg='pend'; later(()=>{if(S.a.reg==='pend'){S.a.reg=true;toast('Cadastro aprovado. Bem-vindo à rede AutoCheck.')}},3500); break;
   case 'aprova': a.reg=true; break;
   case 'decl': a.decl=!a.decl; break;
+  case 'adoc': a.doc=!a.doc; break;
+  case 'aproto': a.proto=!a.proto; break;
+  case 'tog': {const k=el.dataset.k,arr=a[k],ix=arr.indexOf(v); if(ix>=0) arr.splice(ix,1); else arr.push(v); break;}
+  case 'fillreg': Object.assign(a.f,{nome:'Carlos Mendes',whats:'(11) 97654-3210',cpf:'123.456.789-09',area:'Pinheiros',pix:'carlos.mendes@email.com'}); Object.assign(a,{exp:'Mais de 10 anos',esp:'Mecânica',raio:'Até 10 km',disp:['Manhã','Tarde','Fim de semana'],equip:['Tenho scanner OBD-II','Preciso do kit AutoCheck'],doc:true,decl:true,proto:true}); break;
   case 'lgpd': b.lgpd=!b.lgpd; break;
   case 'pol': b.pol=!b.pol; break;
   case 'foto': {const i=+el.dataset.i;a.foto[i]=!a.foto[i];break;}
@@ -501,6 +527,10 @@ document.addEventListener('click',e=>{
 });
 /* digitação nos campos do cadastro do carro: atualiza o estado sem redesenhar (mantém o foco) */
 document.addEventListener('input',e=>{
+ const af=e.target.dataset&&e.target.dataset.af;
+ if(af){let v=e.target.value; if(af==='whats'){v=maskTel(v);e.target.value=v} if(af==='cpf'){v=maskCpf(v);e.target.value=v}
+  S.a.f[af]=v; const er=aErr(af,v),sm=document.querySelector(`[data-aerr="${af}"]`); if(sm) sm.textContent=er; e.target.classList.toggle('bad',!!er);
+  const bt=document.querySelector('.foot .btn'); if(bt) bt.disabled=!regOk(); return}
  const f=e.target.dataset&&e.target.dataset.f; if(!f) return;
  let v=e.target.value;
  if(f==='bairro'){S.b.bairro=v;const bt=document.querySelector('.foot .btn');if(bt)bt.disabled=!cadOk();return}
