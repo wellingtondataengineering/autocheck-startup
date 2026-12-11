@@ -168,9 +168,10 @@ ul.ck li svg{flex:none;margin-top:3px}
 }
 @media (max-width:520px){
   /* no celular de verdade o app ocupa a tela toda, sem moldura nem barra de status falsa */
-  .phone{width:100vw;max-width:none;justify-self:start;margin:-24px 0 0 -16px;height:100svh;min-height:560px;border:0;border-radius:0;padding:0;box-shadow:none;position:sticky;top:0}
+  .phone{width:100vw;max-width:none;justify-self:start;margin:-24px 0 0 -16px;height:100svh;min-height:560px;border:0;border-radius:0;padding:0;box-shadow:none;position:relative;top:auto;z-index:1}
   .screen{border-radius:0}
   .sbar{display:none}
+  .body{overscroll-behavior:contain}
   .top{padding-top:14px}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
