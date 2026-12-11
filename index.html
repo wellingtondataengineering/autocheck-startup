@@ -175,6 +175,7 @@ ul.ck li svg{flex:none;margin-top:3px}
   .body{overscroll-behavior:contain}
   /* no celular mostra só o app: o painel lateral (abas, modo demonstração, piloto) é para a apresentação no computador */
   .side,.brand{display:none!important}
+  .m-only{display:block!important}
   .page{display:block;padding:0;margin:0;max-width:none}
   .phone{margin:0;width:100%;min-height:0;height:100svh;height:100dvh}
   html,body{overflow:hidden;height:100%}
@@ -185,6 +186,15 @@ ul.ck li svg{flex:none;margin-top:3px}
 .lnk{background:none;border:0;padding:0;color:var(--pink,#ED145B);font:inherit;text-decoration:underline;cursor:pointer}
 .role-card{border-color:var(--pink-soft)}
 .lnk{display:inline-block;padding:10px 4px;margin:-10px 0}
+.m-only{display:none}
+.about{margin-top:34px;padding-top:20px;border-top:1px solid var(--line)}
+.about .hint{text-align:center;color:var(--mute);font-size:13px;margin:-8px 0 18px}
+.about h3{font-family:var(--display);font-size:18px;margin-bottom:8px}
+.about h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--pink);margin:18px 0 6px}
+.about p,.about li{color:var(--mute);font-size:14px;line-height:1.5}
+.about b{color:var(--text)}
+.about ol,.about ul{margin:0 0 0 18px}.about li{margin-bottom:4px}.about li::marker{color:var(--pink)}
+.about .foot-note{font-size:12.5px;margin-top:16px}
 </style>
 </head>
 <body>
@@ -429,7 +439,26 @@ function welcomeScreen(){
  <p class="lbl" style="margin-top:18px">Primeiro acesso: como você quer usar?</p>
  <button class="car role-card" data-act="entry" data-v="buyer"><span><b>Quero inspecionar um carro</b><small>Cadastre o carro que você escolheu e receba um avaliador independente no local.</small></span><span class="tag ok">Comprador</span></button>
  <button class="car role-card" data-act="entry" data-v="eval" style="margin-top:10px"><span><b>Quero ser avaliador</b><small>Mecânico ou especialista: receba inspeções perto de você, com repasse claro.</small></span><span class="tag warn">Avaliador</span></button>
- <p class="note" style="text-align:center;margin-top:18px">Já tem conta? <button class="lnk" data-act="entry" data-v="login">Entrar</button></p>`;
+ <p class="note" style="text-align:center;margin-top:18px">Já tem conta? <button class="lnk" data-act="entry" data-v="login">Entrar</button></p>
+ <section class="about m-only" aria-label="Sobre este protótipo">
+  <p class="hint">Role para saber mais ↓</p>
+  <h3>Sobre este protótipo</h3>
+  <p>Protótipo vertical e navegável do serviço principal da AutoCheck: um fluxo completo, do pedido ao relatório, para ser testado com compradores e avaliadores reais. <b>Todos os dados mostrados são exemplos.</b></p>
+  <h4>Como funciona para o comprador</h4>
+  <ol>${BSTEPS.map(x=>`<li>${x}</li>`).join('')}</ol>
+  <h4>Como funciona para o avaliador</h4>
+  <ol><li>Cadastro e validação pela coordenação</li><li>Oportunidades com o repasse de R$ 315 visível antes do aceite</li><li>Checklist de 8 grupos com fotos</li><li>Laudo enviado e repasse depois da validação</li></ol>
+  <h4>Por que o protótipo é assim</h4>
+  <ul>
+   <li><b>Vertical:</b> um fluxo completo, ponta a ponta, em vez de muitas telas rasas.</li>
+   <li><b>Preço antes do aceite:</b> o comprador vê R$ 450 e o avaliador vê o repasse de R$ 315.</li>
+   <li><b>Acesso confirmado:</b> só se paga depois que o vendedor autoriza a visita.</li>
+   <li><b>Limites explícitos:</b> o relatório diz o que não foi verificado.</li>
+   <li><b>Mede o que importa:</b> as perguntas finais alimentam a hipótese de 1,7 inspeções por comprador.</li>
+  </ul>
+  <p class="foot-note">Neste protótipo, as respostas do vendedor, da inspeção e da coordenação chegam sozinhas em poucos segundos. No computador, um painel ao lado mostra o fluxo, atalhos de demonstração e os números do piloto.</p>
+  <p class="foot-note"><b>FIAP MBA · Startup One 2026.1</b><br>Entregável 04 · Bruno Costa Vilela, Luiz Augusto G. dos Santos e Wellington A. Ferreira</p>
+ </section>`;
 }
 function loginScreen(role){
  const L=S.auth[role],buyer=role==='b',fe=fieldErr('whats',L.fone);
