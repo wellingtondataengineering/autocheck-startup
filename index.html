@@ -205,13 +205,14 @@ ul.ck li svg{flex:none;margin-top:3px}
 .lnk{display:inline-block;padding:10px 4px;margin:-10px 0}
 .m-only{display:none}
 .about{margin-top:34px;padding-top:20px;border-top:1px solid var(--line)}
-.about .hint{text-align:center;color:var(--mute);font-size:13px;margin:-8px 0 18px}
-.about h3{font-family:var(--display);font-size:18px;margin-bottom:8px}
-.about h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--pink);margin:18px 0 6px}
-.about p,.about li{color:var(--mute);font-size:14px;line-height:1.5}
-.about b{color:var(--text)}
-.about ol,.about ul{margin:0 0 0 18px}.about li{margin-bottom:4px}.about li::marker{color:var(--pink)}
-.about .foot-note{font-size:12.5px;margin-top:16px}
+.about .hint{text-align:center;color:var(--mute);font-size:13px;margin:-8px 0 22px}
+.about .ah1{font-family:var(--display);font-size:30px;line-height:1.1;font-weight:700;text-wrap:balance;margin:0}
+.about .ah1 span{color:var(--pink)}
+.about .lead{color:var(--mute);margin:14px 0 22px;font-size:15px;line-height:1.5}
+.about .panel h3{font-size:12px}
+.about .steps li{font-size:14px;padding:6px 10px}
+.about .reco{font-size:13px}
+.about .foot-note{font-size:12.5px;color:var(--mute);margin-top:16px;text-align:center}
 </style>
 </head>
 <body>
@@ -459,22 +460,18 @@ function welcomeScreen(){
  <p class="note" style="text-align:center;margin-top:18px">Já tem conta? <button class="lnk" data-act="entry" data-v="login">Entrar</button></p>
  <section class="about m-only" aria-label="Sobre este protótipo">
   <p class="hint">Role para saber mais ↓</p>
-  <h3>Sobre este protótipo</h3>
-  <p>Protótipo vertical e navegável do serviço principal da AutoCheck: um fluxo completo, do pedido ao relatório, para ser testado com compradores e avaliadores reais. <b>Todos os dados mostrados são exemplos.</b></p>
-  <h4>Como funciona para o comprador</h4>
-  <ol>${BSTEPS.map(x=>`<li>${x}</li>`).join('')}</ol>
-  <h4>Como funciona para o avaliador</h4>
-  <ol><li>Cadastro e validação pela coordenação</li><li>Oportunidades com o repasse de R$ 315 visível antes do aceite</li><li>Checklist de 8 grupos com fotos</li><li>Laudo enviado e repasse depois da validação</li></ol>
-  <h4>Por que o protótipo é assim</h4>
-  <ul>
-   <li><b>Vertical:</b> um fluxo completo, ponta a ponta, em vez de muitas telas rasas.</li>
-   <li><b>Preço antes do aceite:</b> o comprador vê R$ 450 e o avaliador vê o repasse de R$ 315.</li>
-   <li><b>Acesso confirmado:</b> só se paga depois que o vendedor autoriza a visita.</li>
-   <li><b>Limites explícitos:</b> o relatório diz o que não foi verificado.</li>
-   <li><b>Mede o que importa:</b> as perguntas finais alimentam a hipótese de 1,7 inspeções por comprador.</li>
-  </ul>
-  <p class="foot-note">Neste protótipo, as respostas do vendedor, da inspeção e da coordenação chegam sozinhas em poucos segundos. No computador, um painel ao lado mostra o fluxo, atalhos de demonstração e os números do piloto.</p>
-  <p class="foot-note"><b>FIAP MBA · Startup One 2026.1</b><br>Entregável 04 · Bruno Costa Vilela, Luiz Augusto G. dos Santos e Wellington A. Ferreira</p>
+  <h1 class="ah1">AutoCheck: o laudo <span>antes de fechar o negócio</span></h1>
+  <p class="lead">Protótipo vertical e navegável do serviço principal: um fluxo completo, do pedido ao relatório, para ser testado com compradores e avaliadores reais. Todos os dados mostrados são exemplos.</p>
+  <div class="panel"><h3>Fluxo do comprador</h3><ol class="steps">${BSTEPS.map((x,i)=>`<li><span class="n">${i+1}</span>${x}</li>`).join('')}</ol></div>
+  <div class="panel"><h3>Fluxo do avaliador</h3><ol class="steps">${ASTEPS.map((x,i)=>`<li><span class="n">${i+1}</span>${x}</li>`).join('')}</ol></div>
+  <div class="panel"><h3>Por que o protótipo é assim</h3><div class="reco">
+   <div><b>Vertical</b>Um fluxo completo, ponta a ponta, em vez de muitas telas rasas.</div>
+   <div><b>Para uso real</b>Navegável e compartilhável: dá para entregar a um usuário e observar.</div>
+   <div><b>Preço antes do aceite</b>Comprador vê R$ 450 e avaliador vê o repasse de R$ 315.</div>
+   <div><b>Acesso confirmado</b>Só se paga depois que o vendedor autoriza a visita.</div>
+   <div><b>Limites explícitos</b>O relatório diz o que não foi verificado.</div>
+   <div><b>Mede o que importa</b>As perguntas finais alimentam a hipótese de 1,7 inspeções.</div></div></div>
+  <p class="foot-note"><b>FIAP MBA · Startup One 2026.1</b> · Entregável 04 · <span style="color:var(--pink);font-weight:700">Protótipo</span></p>
  </section>`;
 }
 function loginScreen(role){
