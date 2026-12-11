@@ -202,6 +202,8 @@ ul.ck li svg{flex:none;margin-top:3px}
 .login-hero{display:flex;justify-content:center;margin:18px 0 10px}.login-hero svg{width:64px;height:64px}
 .lnk{background:none;border:0;padding:0;color:var(--pink,#ED145B);font:inherit;text-decoration:underline;cursor:pointer}
 .role-card{border-color:var(--pink-soft)}
+.ricon{width:48px;height:48px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 6px 18px rgba(237,20,91,.35)}
+.ricon svg{width:28px;height:28px;stroke:#fff!important;stroke-width:2}
 .lnk{display:inline-block;padding:10px 4px;margin:-10px 0}
 .m-only{display:none}
 .about{margin-top:34px;padding-top:20px;border-top:1px solid var(--line)}
@@ -275,6 +277,8 @@ const save=()=>{try{localStorage.setItem('autocheck-log',JSON.stringify(LOG))}ca
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 const ic={
+ carf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M6 17v2M18 17v2"/><circle cx="7.5" cy="14" r="1"/><circle cx="16.5" cy="14" r="1"/></svg>',
+ wrench:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.3-.4-.4-2.3z"/></svg>',
  car:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16l1.5-5A2 2 0 018.4 9.6h7.2a2 2 0 011.9 1.4L19 16"/><rect x="3" y="16" width="18" height="4" rx="1.5"/><circle cx="7.5" cy="18" r=".6"/><circle cx="16.5" cy="18" r=".6"/></svg>',
  ok:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
  x:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -455,8 +459,8 @@ function welcomeScreen(){
  return `<div class="login-hero">${ic.mark}</div><h2 class="t1" style="text-align:center">Bem-vindo à Auto<em style="font-style:normal;color:var(--pink)">Check</em></h2>
  <p class="sub" style="text-align:center">O laudo independente antes de você fechar a compra de um carro usado.</p>
  <p class="lbl" style="margin-top:18px">Primeiro acesso: como você quer usar?</p>
- <button class="car role-card" data-act="entry" data-v="buyer"><span><b>Quero inspecionar um carro</b><small>Cadastre o carro que você escolheu e receba um avaliador independente no local.</small></span><span class="tag ok">Comprador</span></button>
- <button class="car role-card" data-act="entry" data-v="eval" style="margin-top:10px"><span><b>Quero ser avaliador</b><small>Mecânico ou especialista: receba inspeções perto de você, com repasse claro.</small></span><span class="tag warn">Avaliador</span></button>
+ <button class="car role-card" data-act="entry" data-v="buyer"><span class="ricon">${ic.carf}</span><span style="flex:1"><b>Quero inspecionar um carro</b><small>Cadastre o carro que você escolheu e receba um avaliador independente no local.</small></span><span class="tag ok">Comprador</span></button>
+ <button class="car role-card" data-act="entry" data-v="eval" style="margin-top:10px"><span class="ricon">${ic.wrench}</span><span style="flex:1"><b>Quero ser avaliador</b><small>Mecânico ou especialista: receba inspeções perto de você, com repasse claro.</small></span><span class="tag warn">Avaliador</span></button>
  <p class="note" style="text-align:center;margin-top:18px">Já tem conta? <button class="lnk" data-act="entry" data-v="login">Entrar</button></p>
  <section class="about m-only" aria-label="Sobre este protótipo">
   <p class="hint">Role para saber mais ↓</p>
