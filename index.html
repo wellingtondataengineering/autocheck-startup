@@ -219,8 +219,7 @@ ul.ck li svg{flex:none;margin-top:3px}
   <div class="brand"><span><b>FIAP MBA</b> · Startup One 2026.1</span><span>Entregável 04 · <i>Protótipo</i></span></div>
 
   <section class="side" aria-label="Sobre o protótipo">
-    <h1>AutoCheck: o laudo <span>antes de fechar o negócio</span></h1>
-    <p class="lead">Protótipo vertical e navegável do serviço principal: um fluxo completo, do pedido ao relatório, para ser testado com compradores e avaliadores reais. Todos os dados mostrados são exemplos.</p>
+    <p class="lead" style="margin-top:0">Painel da apresentação. A explicação do protótipo está no fim da tela de boas-vindas do app.</p>
     <div class="tabs" role="tablist" id="tabs"></div>
     <div id="side-body"></div>
   </section>
@@ -457,7 +456,7 @@ function welcomeScreen(){
  <button class="car role-card" data-act="entry" data-v="buyer"><span><b>Quero inspecionar um carro</b><small>Cadastre o carro que você escolheu e receba um avaliador independente no local.</small></span><span class="tag ok">Comprador</span></button>
  <button class="car role-card" data-act="entry" data-v="eval" style="margin-top:10px"><span><b>Quero ser avaliador</b><small>Mecânico ou especialista: receba inspeções perto de você, com repasse claro.</small></span><span class="tag warn">Avaliador</span></button>
  <p class="note" style="text-align:center;margin-top:18px">Já tem conta? <button class="lnk" data-act="entry" data-v="login">Entrar</button></p>
- <section class="about m-only" aria-label="Sobre este protótipo">
+ <section class="about" aria-label="Sobre este protótipo">
   <p class="hint">Role para saber mais ↓</p>
   <h3>Sobre este protótipo</h3>
   <p>Protótipo vertical e navegável do serviço principal da AutoCheck: um fluxo completo, do pedido ao relatório, para ser testado com compradores e avaliadores reais. <b>Todos os dados mostrados são exemplos.</b></p>
@@ -539,14 +538,7 @@ function renderSide(){
  let h='';
  if(S.tab==='buyer'||S.tab==='eval'){
   const list=S.tab==='buyer'?BSTEPS:ASTEPS, cur=S.tab==='buyer'?(S.b.fbDone?7:S.b.step):S.a.step;
-  h=`${demoPanel()}<div class="panel"><h3>${S.tab==='buyer'?'Fluxo do comprador':'Fluxo do avaliador'}</h3><ol class="steps">${list.map((x,i)=>`<li class="${i===cur?'on':i<cur?'done':''}"><span class="n">${i<cur?'✓':i+1}</span>${x}</li>`).join('')}</ol></div>
-  <div class="panel"><h3>Por que o protótipo é assim</h3><div class="reco">
-   <div><b>Vertical</b>Um fluxo completo, ponta a ponta, em vez de muitas telas rasas.</div>
-   <div><b>Para uso real</b>Navegável e compartilhável: dá para entregar a um usuário e observar.</div>
-   <div><b>Preço antes do aceite</b>Comprador vê R$ 450 e avaliador vê o repasse de R$ 315.</div>
-   <div><b>Acesso confirmado</b>Só se paga depois que o vendedor autoriza a visita.</div>
-   <div><b>Limites explícitos</b>O relatório diz o que não foi verificado.</div>
-   <div><b>Mede o que importa</b>As perguntas finais alimentam a hipótese de 1,7 inspeções.</div></div></div>`;
+  h=`${demoPanel()}<div class="panel"><h3>${S.tab==='buyer'?'Fluxo do comprador':'Fluxo do avaliador'}</h3><ol class="steps">${list.map((x,i)=>`<li class="${i===cur?'on':i<cur?'done':''}"><span class="n">${i<cur?'✓':i+1}</span>${x}</li>`).join('')}</ol></div>`;
  }else{
   const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
   h=`<div class="panel"><h3>Respostas desta demonstração</h3>
