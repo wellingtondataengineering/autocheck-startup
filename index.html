@@ -151,7 +151,8 @@ ul.ck li svg{flex:none;margin-top:3px}
 .mk small{position:absolute;bottom:3px;font-size:10px;font-family:var(--body);font-weight:600;opacity:.85}
 .mk.crit{background:rgba(255,90,95,.14);color:var(--crit)} .mk.warn{background:rgba(245,184,61,.14);color:var(--warn)} .mk.ok{background:rgba(61,220,151,.12);color:var(--ok)}
 .acts{display:flex;gap:8px;margin-bottom:12px} .acts .btn{margin-top:0;flex:1;font-size:14px;padding:11px 10px}
-.toast{position:absolute;left:16px;right:16px;bottom:92px;background:#26262f;border:1px solid var(--line);color:var(--text);padding:11px 14px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:5}
+.toast{position:static;margin:0 0 12px;background:#1f3b2e;border:1px solid var(--ok);color:var(--text);padding:10px 14px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:20;animation:tin .25s ease-out}
+@keyframes tin{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
 .cam{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;color:var(--mute);flex:none}
 .cam[aria-pressed=true]{color:var(--ok);border-color:var(--ok);background:rgba(61,220,151,.1)}
 .earn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
@@ -172,6 +173,11 @@ ul.ck li svg{flex:none;margin-top:3px}
   .screen{border-radius:0}
   .sbar{display:none}
   .body{overscroll-behavior:contain}
+  /* no celular mostra só o app: o painel lateral (abas, modo demonstração, piloto) é para a apresentação no computador */
+  .side,.brand{display:none!important}
+  .page{display:block;padding:0;margin:0;max-width:none}
+  .phone{margin:0;width:100%;min-height:0;height:100svh;height:100dvh}
+  html,body{overflow:hidden;height:100%}
   .top{padding-top:14px}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
@@ -443,8 +449,7 @@ function renderPhone(){
  if(!logged){const sc=loginScreen(role);
   $('#screen').innerHTML=`<div class="sbar"><span>9:41</span><span class="ico">${ic.sig}${ic.wifi}${ic.bat}</span></div>
   <div class="top"><button class="back" data-act="entry" data-v="welcome" aria-label="Voltar">${ic.back}</button><span class="logo">${ic.mark}<span>Auto<em>Check</em></span></span><span class="role">${buyer?'Comprador':'Avaliador'}</span></div>
-  <div class="body" id="body"><div class="login-hero">${ic.mark}</div><div class="eyebrow">${sc.eye}</div><h2 class="t1">${sc.t}</h2>${sc.body}</div>
-  ${S.toast?`<div class="toast" role="status">${S.toast}</div>`:''}
+  <div class="body" id="body">${S.toast?`<div class="toast" role="status">${S.toast}</div>`:''}<div class="login-hero">${ic.mark}</div><div class="eyebrow">${sc.eye}</div><h2 class="t1">${sc.t}</h2>${sc.body}</div>
   <div class="foot"><button class="btn" data-act="${sc.act}" ${sc.dis?'disabled':''}>${sc.cta}</button></div>`;return}
  const sc=buyer?bScreen():aScreen();
  const st=buyer?S.b.step:S.a.step, total=buyer?BSTEPS.length:ASTEPS.length;
@@ -453,8 +458,7 @@ function renderPhone(){
   <div class="sbar"><span>9:41</span><span class="ico">${ic.sig}${ic.wifi}${ic.bat}</span></div>
   <div class="top">${canBack?`<button class="back" data-act="back" aria-label="Voltar">${ic.back}</button>`:''}<span class="logo">${ic.mark}<span>Auto<em>Check</em></span></span><span class="role">${buyer?'Comprador':'Avaliador'}</span></div>
   <div class="prog" aria-hidden="true">${Array.from({length:total},(_,i)=>`<i class="${i<=Math.min(st,total-1)?'on':''}"></i>`).join('')}</div>
-  <div class="body" id="body"><div class="eyebrow">${sc.eye}</div><h2 class="t1">${sc.t}</h2>${sc.body}</div>
-  ${S.toast?`<div class="toast" role="status">${S.toast}</div>`:''}
+  <div class="body" id="body">${S.toast?`<div class="toast" role="status">${S.toast}</div>`:''}<div class="eyebrow">${sc.eye}</div><h2 class="t1">${sc.t}</h2>${sc.body}</div>
   ${sc.hideCta?'':`<div class="foot"><button class="btn" data-act="${sc.act}" ${sc.dis?'disabled':''}>${sc.cta}</button></div>`}`;
 }
 
@@ -520,7 +524,7 @@ const render=()=>{renderPhone();renderSide();a11y()};
 let TIMERS=[];
 const later=(fn,ms)=>TIMERS.push(setTimeout(()=>{fn();render()},ms));
 const clearTimers=()=>{TIMERS.forEach(clearTimeout);TIMERS=[]};
-const toast=(m)=>{S.toast=m;clearTimeout(window._tt);window._tt=setTimeout(()=>{S.toast='';render()},2600)};
+const toast=(m)=>{S.toast=m;clearTimeout(window._tt);window._tt=setTimeout(()=>{S.toast='';render()},2000)};
 function autoTrack(){later(()=>{if(S.b.step===4&&S.b.track<4){S.b.track++;if(S.b.track<4)autoTrack();else toast('Seu relatório está pronto.')}},1800)}
 /* ---------- ações ---------- */
 document.addEventListener('click',e=>{
