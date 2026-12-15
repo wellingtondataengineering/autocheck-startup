@@ -329,7 +329,7 @@ const LIMITES=['Câmbio sob carga em subida não foi testado no local.','Parte i
 /* ---------- estado ---------- */
 const fresh=()=>({tab:'buyer',
  b:{step:0,cad:{nome:'',whats:'',modelo:'',ano:'',km:'',preco:'',placa:'',link:''},lgpd:false,pol:false,rel:'',cidade:'São Paulo – SP',espera:false,bairro:'',prazo:'Até 48 h',gasto:'',hist:false,seller:'idle',pay:'Pix',payErr:false,track:0,fb:{entendeu:'',decisao:'',recontrata:'',preco:''},fbDone:false},
- a:{reg:false,exp:'',esp:'',decl:false,f:{nome:'',whats:'',area:'',pix:''},raio:'',disp:[],equip:[],doc:false,proto:false,step:0,opp:0,it:{},foto:{},sent:false},toast:'',sheet:'',entry:false,
+ a:{reg:false,exp:'',esp:'',decl:false,f:{nome:'',whats:'',area:'',pix:''},raio:'',disp:[],equip:[],doc:false,proto:false,step:0,opp:0,it:{},foto:{},sent:false,rev:0},toast:'',sheet:'',entry:false,
  auth:{b:{ok:false,fone:'',code:'',sent:false,err:''},a:{ok:false,fone:'',code:'',sent:false,err:''}}});
 const CODE='482913';
 let S=fresh();
@@ -452,7 +452,7 @@ function bScreen(){
   cta:`Pagar ${brl(price())}`,act:'pay',dis:!b.pol};
  if(s===4){const T=[['Pagamento confirmado','Valor retido até a entrega do relatório'],['Avaliador aceitou o serviço','Carlos M. · 12 anos de experiência · aceitou local, janela e repasse (exemplo)'],['A caminho do carro','Chega em cerca de 25 min'],['Inspeção em andamento','Checklist guiado com fotos'],['Relatório entregue','Revisado pela coordenação']];
   return {eye:'Passo 5 de 7',t:b.track>=4?'Seu relatório está pronto':'Acompanhe a inspeção',
-  body:`<div class="card"><h4>${carName()} · ${b.bairro}</h4><ul class="tl">${T.map((x,i)=>`<li class="${i<b.track?'done':i===b.track?'cur':''}"><span class="dot">${i<b.track?ic.ok.replace('16','11').replace('16','11'):''}</span><span><b>${x[0]}</b><small>${x[1]}</small></span></li>`).join('')}</ul></div>
+  body:`<div class="card"><h4>${carName()} · ${b.bairro}</h4><ul class="tl">${T.map((x,i)=>`<li class="${i<b.track||b.track>=4?'done':i===b.track?'cur':''}"><span class="dot">${i<b.track||b.track>=4?ic.ok.replace('16','11').replace('16','11'):''}</span><span><b>${x[0]}</b><small>${x[1]}</small></span></li>`).join('')}</ul></div>
   <p class="note">Você recebe um aviso a cada etapa. Dúvidas? Fale com a coordenação pelo WhatsApp.</p>`,
   cta:b.track>=4?'Abrir relatório':'<span class="spin" aria-hidden="true"></span>Inspeção em andamento…',act:'next',dis:b.track<4};}
  if(s===5) return {eye:'Passo 6 de 7',t:'Relatório da inspeção',
@@ -534,8 +534,9 @@ function aScreen(){
   ${ITENS.map((it,i)=>`<div class="ci"><span>${it}</span><button class="cam" aria-pressed="${!!a.foto[i]}" data-act="foto" data-i="${i}" aria-label="Foto de ${it}">${ic.cam.replace(/22/g,'15')}</button><div class="seg">${['ok','warn','crit','nv'].map(k=>`<button class="k-${k}" aria-pressed="${a.it[it]===k}" data-act="ci" data-i="${i}" data-v="${k}" aria-label="${it}: ${k==='nv'?'Não verificável':kind[k][0]}">${k==='nv'?'Não verificável':kind[k][0]}</button>`).join('')}</div></div>`).join('')}
   <p class="note">${Object.values(a.foto).filter(Boolean).length} de ${ITENS.length} grupos com foto. Use “Não verificável” quando não der para checar no local e registre o motivo.</p>`,
   cta:'Revisar e enviar laudo',act:'aConfirm',dis:!all};}
- return {eye:'Avaliador',t:'Laudo enviado',
-  body:`<div class="card"><h4>Status do repasse</h4><ul class="tl"><li class="done"><span class="dot">${ic.ok}</span><span><b>Laudo enviado</b><small>Checklist, fotos e limitações</small></span></li><li class="cur"><span class="dot"></span><span><b>Revisão da coordenação</b><small>Completude e consistência</small></span></li><li><span class="dot"></span><span><b>Repasse de R$ 315</b><small>Liberado após a validação</small></span></li></ul></div>
+ const rv=a.rev||0;
+ return {eye:'Avaliador',t:rv>=2?'Repasse liberado':rv===1?'Laudo validado':'Laudo enviado',
+  body:`<div class="card"><h4>${rv>=2?'Repasse liberado':'Status do repasse'}</h4><ul class="tl"><li class="done"><span class="dot">${ic.ok}</span><span><b>Laudo enviado</b><small>Checklist, fotos e limitações</small></span></li><li class="${rv>=1?'done':'cur'}"><span class="dot">${rv>=1?ic.ok:''}</span><span><b>Revisão da coordenação</b><small>${rv>=1?'Laudo validado':'Completude e consistência'}</small></span></li><li class="${rv>=2?'done':rv===1?'cur':''}"><span class="dot">${rv>=2?ic.ok:''}</span><span><b>Repasse de R$ 315</b><small>${rv>=2?'Pix enviado para a chave cadastrada':rv===1?'Processando o Pix':'Liberado após a validação'}</small></span></li></ul></div>
   <p class="sub">Cada laudo concluído alimenta o tempo total gasto e a remuneração percebida por esforço, que o piloto vai medir.</p>`,
   cta:'Voltar às oportunidades',act:'restartA'};
 }
@@ -639,7 +640,7 @@ function renderSide(){
  $('#tabs').innerHTML=[['buyer','Comprador'],['eval','Avaliador'],['pilot','Piloto']].map(([k,n])=>`<button class="tab" role="tab" aria-selected="${S.tab===k}" data-act="tab" data-v="${k}">${n}</button>`).join('');
  let h='';
  if(S.tab==='buyer'||S.tab==='eval'){
-  const list=S.tab==='buyer'?BSTEPS:ASTEPS, cur=S.tab==='buyer'?(S.b.fbDone?7:S.b.step):S.a.step;
+  const list=S.tab==='buyer'?BSTEPS:ASTEPS, cur=S.tab==='buyer'?(S.b.fbDone?7:S.b.step+(S.b.step===4&&S.b.track>=4?1:0)):S.a.step+(S.a.sent&&(S.a.rev||0)>=2?1:0);
   h=`${demoPanel()}<div class="panel"><h3>${S.tab==='buyer'?'Fluxo do comprador':'Fluxo do avaliador'}</h3><ol class="steps">${list.map((x,i)=>`<li class="${i===cur?'on':i<cur?'done':''}"><span class="n">${i<cur?'✓':i+1}</span>${x}</li>`).join('')}</ol></div>
   <div class="panel"><h3>Por que o protótipo é assim</h3><div class="reco">
    <div><b>Vertical</b>Um fluxo completo, ponta a ponta, em vez de muitas telas rasas.</div>
@@ -673,10 +674,12 @@ const later=(fn,ms)=>TIMERS.push(setTimeout(()=>{fn();render()},ms));
 const clearTimers=()=>{TIMERS.forEach(clearTimeout);TIMERS=[]};
 const toast=(m)=>{S.toast=m;clearTimeout(window._tt);window._tt=setTimeout(()=>{S.toast='';render()},2000)};
 function autoTrack(){later(()=>{if(S.b.step===4&&S.b.track<4){S.b.track++;if(S.b.track<4)autoTrack();else toast('Seu relatório está pronto.')}},1800)}
+function autoRev(){later(()=>{if(S.a.sent&&(S.a.rev||0)<2){S.a.rev=(S.a.rev||0)+1;toast(S.a.rev===1?'A coordenação validou o laudo.':'Repasse de R$ 315 liberado por Pix.');if(S.a.rev<2)autoRev()}},2500)}
 function resume(){
  const b=S.b,a=S.a;
  if(b.step===2&&b.seller==='sent') later(()=>{if(S.b.step===2&&S.b.seller==='sent'){S.b.seller='ok';toast('O vendedor autorizou a visita.')}},3500);
  if(b.step===4&&b.track<4) autoTrack();
+ if(a.sent&&(a.rev||0)<2) autoRev();
  if(a.reg==='pend') later(()=>{if(S.a.reg==='pend'){S.a.reg=true;toast('Cadastro aprovado. Bem-vindo à rede AutoCheck.')}},3500);
  ['b','a'].forEach(r=>{const L=S.auth[r];if(L.sent&&!L.ok&&!L.code)later(()=>{if(L.sent&&!L.ok&&!L.code)L.code=CODE},1800)});
 }
@@ -735,10 +738,10 @@ document.addEventListener('click',e=>{
   case 'restartB': clearTimers(); S.b=fresh().b; top(); break;
   case 'back': if(S.tab==='buyer'){clearTimers();b.step--;if(b.step===2)b.seller='idle'}else a.step--; top(); break;
   case 'opp': a.opp=+v;a.step=1;top();break;
-  case 'aNext': S.sheet=''; a.step++; if(a.step===3){a.sent=true; toast('Laudo enviado para a revisão da coordenação.')} top(); break;
+  case 'aNext': S.sheet=''; a.step++; if(a.step===3){a.sent=true; toast('Laudo enviado para a revisão da coordenação.');autoRev()} top(); break;
   case 'ci': {const it=ITENS[+el.dataset.i];a.it[it]=v;break;}
   case 'fill': ITENS.forEach((it,i)=>{a.it[it]=['crit','warn','warn','ok','ok','ok','ok','ok'][i];a.foto[i]=true}); break;
-  case 'restartA': {const r=a.reg;S.a=fresh().a;S.a.reg=r;break;}
+  case 'restartA': {clearTimers();const r=a.reg;S.a=fresh().a;S.a.reg=r;break;}
   case 'reset': clearTimers(); clearTimeout(window._tt); try{sessionStorage.removeItem(STATE_KEY)}catch(e){} S=fresh(); LOG={pedidos:0,contratacoes:0,fbs:0,entendeu:0,recontrata:0,gastos:{},decisoes:{}}; save(); break;
  }
  const sc=$('#body'),pos=sc?sc.scrollTop:0;
