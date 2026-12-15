@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0a0a0f">
+<meta name="theme-color" content="#f6f9fc">
 <title>Protótipo AutoCheck</title>
 <meta name="description" content="O laudo independente antes de você fechar a compra de um carro usado. Protótipo navegável do AutoCheck, FIAP MBA Startup One 2026.1.">
 <meta property="og:type" content="website">
@@ -23,7 +23,7 @@
 <meta name="twitter:description" content="O laudo independente antes de você fechar a compra de um carro usado.">
 <meta name="twitter:image" content="https://wellingtondataengineering.github.io/autocheck-startup/capa-v3.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z%27 fill=%27%23ed145b%27/%3E%3Cpath d=%27M8 12.2l2.8 2.8L16.5 9%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
-<meta name="claude:search" content="Protótipo interativo de um app de inspeção pré-compra de carros usados. A pessoa percorre o fluxo do comprador (pedido, preço, acesso do vendedor, pagamento, acompanhamento, relatório e feedback), o do avaliador (oportunidades, aceite, checklist e laudo) e um painel das hipóteses do piloto. Visual escuro com rosa, em moldura de celular. Também conhecido como mockup de marketplace de vistoria automotiva.">
+<meta name="claude:search" content="Protótipo interativo de um app de inspeção pré-compra de carros usados. A pessoa percorre o fluxo do comprador (pedido, preço, acesso do vendedor, pagamento, acompanhamento, relatório e feedback), o do avaliador (oportunidades, aceite, checklist e laudo) e um painel das hipóteses do piloto. Visual claro com azul (tema escuro opcional), em moldura de celular. Também conhecido como mockup de marketplace de vistoria automotiva.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -334,9 +334,9 @@ let S=fresh();
 let LOG={pedidos:0,contratacoes:0,fbs:0,entendeu:0,recontrata:0,gastos:{},decisoes:{}};
 try{const l=JSON.parse(localStorage.getItem('autocheck-log'));if(l&&typeof l.pedidos==='number')LOG=l}catch(e){}
 const save=()=>{try{localStorage.setItem('autocheck-log',JSON.stringify(LOG))}catch(e){}};
-/* tema: escuro (padrão) ou claro; ?tema=claro na URL força o claro */
-const THEME_KEY='autocheck-tema';
-const getTheme=()=>{const q=new URLSearchParams(location.search).get('tema');if(q==='claro')return 'light';if(q==='escuro')return 'dark';try{return localStorage.getItem(THEME_KEY)||'dark'}catch(e){return 'dark'}};
+/* tema: claro (padrão) ou escuro; ?tema=escuro na URL força o escuro */
+const THEME_KEY='autocheck-tema-v2';
+const getTheme=()=>{const q=new URLSearchParams(location.search).get('tema');if(q==='claro')return 'light';if(q==='escuro')return 'dark';try{return localStorage.getItem(THEME_KEY)||'light'}catch(e){return 'light'}};
 const setTheme=t=>{document.documentElement.dataset.theme=t;try{localStorage.setItem(THEME_KEY,t)}catch(e){};const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f6f9fc':'#0a0a0f'};
 setTheme(getTheme());
 /* progresso guardado na sessão: recarregar ou trocar de app não apaga o pedido */
