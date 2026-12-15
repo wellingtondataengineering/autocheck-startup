@@ -96,7 +96,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .back{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--mute);flex:none}
 .prog{display:flex;gap:4px;padding:0 18px 8px}
 .prog i{flex:1;height:3px;border-radius:2px;background:var(--line)} .prog i.on{background:var(--pink)}
-.body{flex:1;overflow-y:auto;padding:6px 18px 18px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.body{flex:1;overflow-y:auto;padding:6px 18px 18px;scrollbar-width:thin;scrollbar-color:var(--mute) transparent}
+.body::-webkit-scrollbar{width:7px}.body::-webkit-scrollbar-thumb{background:var(--mute);border-radius:4px;opacity:.7}.body::-webkit-scrollbar-track{background:var(--card2);border-radius:4px}
+.hintb{display:block;width:100%;text-align:center;font-size:13px;font-weight:600;color:var(--pink);padding:0 0 9px;line-height:1.35}
 .foot{padding:12px 18px 18px;border-top:1px solid var(--line);background:var(--bg)}
 .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--pink);font-weight:700;margin:6px 0 6px}
 .t1{font-family:var(--display);font-size:24px;line-height:1.15;font-weight:600;margin-bottom:8px;text-wrap:balance}
@@ -387,6 +389,9 @@ const afld=(f,label,ph,mode)=>{const v=S.a.f[f],er=aErr(f,v);return `<span class
 const tog=(grp,val)=>`<button class="chip" aria-pressed="${S.a[grp].includes(val)}" data-act="tog" data-k="${grp}" data-v="${val}">${val}</button>`;
 const regOk=()=>{const a=S.a;return !!(['nome','whats','area','pix'].every(f=>a.f[f].trim()&&!aErr(f,a.f[f]))&&a.exp&&a.esp&&a.raio&&a.disp.length&&a.equip.length&&a.doc&&a.decl&&a.proto)};
 const cadOk=()=>{const c=S.b.cad;return !!(['nome','whats','modelo','ano','km'].every(f=>c[f].trim()&&!fieldErr(f,c[f]))&&S.b.lgpd&&S.b.cidade==='São Paulo – SP'&&S.b.bairro.trim())};
+const cadMiss=()=>{const c=S.b.cad,m=[];[['nome','nome'],['whats','WhatsApp'],['modelo','modelo do carro'],['ano','ano'],['km','quilometragem']].forEach(([f,l])=>{if(!c[f].trim()||fieldErr(f,c[f]))m.push([l,'[data-f='+f+']'])});if(S.b.cidade!=='São Paulo – SP')m.push(['cidade em São Paulo','.opt']);else if(!S.b.bairro.trim())m.push(['bairro','[data-f=bairro]']);if(!S.b.lgpd)m.push(['aceite dos termos','[data-act=lgpd]']);return m};
+const cadHint=()=>{const m=cadMiss();return m.length?`<button class="hintb" data-act="cadgo" type="button">Falta: ${m.map(x=>x[0]).join(', ')} <span aria-hidden="true">↓</span></button>`:''};
+const updCad=()=>{const bt=document.querySelector('.foot .btn');if(bt)bt.disabled=!cadOk();const h=document.getElementById('cadhint');if(h)h.innerHTML=cadHint()};
 const fld=(f,label,ph,mode,max)=>{const v=S.b.cad[f],er=fieldErr(f,v);return `<span class="lbl">${label}</span><input class="fld${er?' bad':''}" data-f="${f}" value="${v}" placeholder="${ph}" inputmode="${mode}" ${max?`maxlength="${max}"`:''} autocomplete="off"><small class="err" data-err="${f}">${er}</small>`};
 const carName=()=>{const c=S.b.cad;return (c.modelo.trim()+' '+c.ano.trim()).trim()||'Carro'};
 
@@ -409,7 +414,7 @@ function bScreen(){
   <span class="lbl">Quanto você gastou ou perdeu na última compra de carro, com mecânico, vistoria ou conserto depois? (opcional)</span><div class="opt">${GASTOS.map(x=>chip('gasto',x,b.gasto)).join('')}</div>
   <p class="note" style="margin-top:6px">Serve para medirmos quanto a inspeção ajuda a evitar prejuízo. Não muda o preço.</p>
   <button class="chk" aria-pressed="${b.lgpd}" data-act="lgpd"><span class="box">${b.lgpd?ic.ok.replace(/16/g,'13'):''}</span><span>Li e aceito os <u>Termos de Uso</u> e a <u>Política de Privacidade</u>. Meus dados são usados só para este serviço, conforme a LGPD.</span></button>`,
-  cta:'Ver preço e escopo',act:'next',dis:!cadOk()};}
+  cta:'Ver preço e escopo',act:'next',dis:!cadOk(),hint:'cad'};}
  if(s===1) return {eye:'Passo 2 de 7',t:'Preço fechado, escopo claro',
   body:`<div class="card"><div class="editrow"><h4 style="margin:0">Seu pedido</h4><button class="lnk" data-act="edit">Editar</button></div>
    <div class="row"><span>Carro</span><span>${carName()}</span></div><div class="row"><span>Local</span><span>${b.bairro}, São Paulo</span></div><div class="row"><span>Prazo</span><span>${b.prazo}</span></div></div>
@@ -428,7 +433,7 @@ function bScreen(){
   body:`<p class="sub">O avaliador só é acionado depois que o vendedor autoriza a visita. Isso evita deslocamento perdido e cancelamento.</p>
   <div class="msg">“Olá! Tenho interesse no ${c}. Posso levar um avaliador independente para uma inspeção de cerca de 2 horas, ${b.prazo.toLowerCase()}? Fica em ${b.bairro}, São Paulo, certo?”</div>
   ${b.seller==='idle'?`<button class="btn ghost" data-act="seller" data-v="sent">Enviar mensagem pelo WhatsApp</button>`:''}
-  ${b.seller==='sent'?`<div class="card"><h4>Status</h4><span class="tag warn">Aguardando o vendedor</span><div class="wait"><span class="spin" aria-hidden="true"></span>Mensagem enviada. Esperando a resposta…</div><p class="note">Avisamos você assim que ele responder. Normalmente leva poucas horas (no protótipo, alguns segundos).</p></div>`:''}
+  ${b.seller==='sent'?`<div class="card"><h4>Status</h4><span class="tag warn">Aguardando o vendedor</span><div class="wait"><span class="spin" aria-hidden="true"></span>Mensagem enviada. Esperando a resposta…</div><p class="note">Avisamos você assim que ele responder. Normalmente leva poucas horas.</p></div>`:''}
   ${b.seller==='no'?`<div class="card"><h4>Status</h4><span class="tag crit">Vendedor recusou</span><p class="note">Nenhuma cobrança foi feita. Você pode propor outro horário ou cancelar sem custo.</p></div><button class="btn ghost" data-act="seller" data-v="idle">Propor outro horário ao vendedor</button><button class="btn ghost" data-act="restartB" style="margin-top:8px">Cancelar o pedido sem custo</button>`:''}
   ${b.seller==='ok'?`<div class="card"><h4>Status</h4><span class="tag ok">Visita autorizada</span><p class="note">${b.bairro} · ${b.prazo}. Você pode seguir para o pagamento.</p></div>`:''}`,
   cta:'Ir para o pagamento',act:'next',dis:b.seller!=='ok'};}
@@ -487,7 +492,7 @@ function aScreen(){
  const a=S.a,s=a.step,o=OPPS[a.opp];
  if(a.reg!==true){
   if(a.reg==='pend') return {eye:'Cadastro do avaliador',t:'Cadastro em análise',
-   body:`<div class="card"><h4>Status</h4><span class="tag warn">Em validação</span><p class="note">A coordenação confere experiência e credenciais e confirma que você segue o protocolo de inspeção. Prazo médio: 2 dias úteis (no protótipo, alguns segundos).</p></div>`,hideCta:true};
+   body:`<div class="card"><h4>Status</h4><span class="tag warn">Em validação</span><p class="note">A coordenação confere experiência e credenciais e confirma que você segue o protocolo de inspeção. Prazo médio: 2 dias úteis.</p></div>`,hideCta:true};
   return {eye:'Cadastro do avaliador',t:'Seja um avaliador AutoCheck',
    body:`<p class="sub">Receba pedidos de inspeção perto de você, com escopo e repasse claros antes de aceitar.</p>
    <div class="card" style="margin-top:6px"><h4>1. Seus dados</h4>
@@ -543,21 +548,7 @@ function welcomeScreen(){
  <button class="car role-card" data-act="entry" data-v="buyer"><span class="ricon">${ic.carf}</span><span style="flex:1"><b>Quero inspecionar um carro</b><small>Cadastre o carro que você escolheu e receba um avaliador independente no local.</small></span><span class="tag ok">Comprador</span></button>
  <button class="car role-card" data-act="entry" data-v="eval" style="margin-top:10px"><span class="ricon">${ic.wrench}</span><span style="flex:1"><b>Quero ser avaliador</b><small>Mecânico ou especialista: receba inspeções perto de você, com repasse claro.</small></span><span class="tag warn">Avaliador</span></button>
  <p class="note" style="text-align:center;margin-top:18px">Já tem conta? <button class="lnk" data-act="entry" data-v="login">Entrar</button></p>
- <section class="about m-only" aria-label="Sobre este protótipo">
-  <p class="hint">Role para saber mais ↓</p>
-  <h1 class="ah1">AutoCheck: o laudo <span>antes de fechar o negócio</span></h1>
-  <p class="lead">Protótipo vertical e navegável do serviço principal: um fluxo completo, do pedido ao relatório, para ser testado com compradores e avaliadores reais. Todos os dados mostrados são exemplos.</p>
-  <div class="panel"><h3>Fluxo do comprador</h3><ol class="steps">${BSTEPS.map((x,i)=>`<li><span class="n">${i+1}</span>${x}</li>`).join('')}</ol></div>
-  <div class="panel"><h3>Fluxo do avaliador</h3><ol class="steps">${ASTEPS.map((x,i)=>`<li><span class="n">${i+1}</span>${x}</li>`).join('')}</ol></div>
-  <div class="panel"><h3>Por que o protótipo é assim</h3><div class="reco">
-   <div><b>Vertical</b>Um fluxo completo, ponta a ponta, em vez de muitas telas rasas.</div>
-   <div><b>Para uso real</b>Navegável e compartilhável: dá para entregar a um usuário e observar.</div>
-   <div><b>Preço antes do aceite</b>Comprador vê R$ 450 e avaliador vê o repasse de R$ 315.</div>
-   <div><b>Acesso confirmado</b>Só se paga depois que o vendedor autoriza a visita.</div>
-   <div><b>Limites explícitos</b>O relatório diz o que não foi verificado.</div>
-   <div><b>Mede o que importa</b>As perguntas finais alimentam a hipótese de 1,7 inspeções.</div></div></div>
-  <p class="foot-note"><b>FIAP MBA · Startup One 2026.1</b> · Entregável 04 · <span style="color:var(--pink);font-weight:700">Protótipo</span></p>
- </section>`;
+`;
 }
 function loginScreen(role){
  const L=S.auth[role],buyer=role==='b',fe=fieldErr('whats',L.fone);
@@ -614,7 +605,7 @@ function renderPhone(){
   <div class="top">${canBack?`<button class="back" data-act="back" aria-label="Voltar">${ic.back}</button>`:''}<span class="logo">${ic.mark}<span>Auto<em>Check</em></span></span>${themeBtn()}<button class="role" data-act="sheet" data-v="menu" aria-label="Abrir menu da conta: trocar perfil, tema, ajuda e sair">${buyer?'Comprador':'Avaliador'}${ic.down}</button></div>
   <div class="prog" aria-hidden="true">${Array.from({length:total},(_,i)=>`<i class="${i<=Math.min(st,total-1)?'on':''}"></i>`).join('')}</div>
   <div class="body" id="body">${S.toast?`<div class="toast" role="status">${S.toast}</div>`:''}<div class="eyebrow">${sc.eye}</div><h2 class="t1">${sc.t}</h2>${sc.body}</div>
-  ${sc.hideCta?'':`<div class="foot"><button class="btn" data-act="${sc.act}" ${sc.dis?'disabled':''}>${sc.cta}</button></div>`}${sheetHtml()}`;
+  ${sc.hideCta?'':`<div class="foot">${sc.hint==='cad'?`<div id="cadhint">${cadHint()}</div>`:''}<button class="btn" data-act="${sc.act}" ${sc.dis?'disabled':''}>${sc.cta}</button></div>`}${sheetHtml()}`;
 }
 
 /* ---------- lateral ---------- */
@@ -710,6 +701,7 @@ document.addEventListener('click',e=>{
   case 'again': {clearTimers(); const k={nome:b.cad.nome,whats:b.cad.whats}; S.b=fresh().b; Object.assign(S.b.cad,k); S.b.lgpd=b.lgpd; toast('Seus dados foram mantidos. Informe o novo carro.'); top(); break;}
   case 'set': {const k=el.dataset.k; if(k==='pay') b.payErr=false; if(k.startsWith('fb.')) b.fb[k.slice(3)]=v; else if(k.startsWith('a.')) a[k.slice(2)]=v; else b[k]=v; break;}
   case 'fillcar': b.lgpd=true; b.cidade='São Paulo – SP'; b.bairro='Pinheiros'; b.cad={nome:'Marina Souza',whats:'(11) 98765-4321',modelo:'Honda Civic EXL',ano:'2016',km:'88000',preco:'82900',placa:'ABC1D23',link:'https://exemplo.com/anuncio/civic-exl-2016'}; break;
+  case 'cadgo': {const m=cadMiss()[0],bd=$('#body'),t=m&&bd.querySelector(m[1]);if(t){t.scrollIntoView({behavior:'smooth',block:'center'});if(t.focus&&t.tagName==='INPUT'&&!m[1].includes('act'))setTimeout(()=>t.focus({preventScroll:true}),350)}return}
   case 'hist': b.hist=!b.hist; break;
   case 'seller': b.seller=v;
    if(v==='sent'){later(()=>{if(S.b.step===2&&S.b.seller==='sent'){S.b.seller='ok';toast('O vendedor autorizou a visita.')}},3500)}
@@ -766,14 +758,13 @@ document.addEventListener('input',e=>{
   const bt=document.querySelector('.foot .btn'); if(bt) bt.disabled=!regOk(); return}
  const f=e.target.dataset&&e.target.dataset.f; if(!f) return;
  let v=e.target.value;
- if(f==='bairro'){S.b.bairro=v;const bt=document.querySelector('.foot .btn');if(bt)bt.disabled=!cadOk();return}
+ if(f==='bairro'){S.b.bairro=v;updCad();return}
  if(f==='whats'){v=maskTel(v);e.target.value=v}
  if(['ano','km','preco'].includes(f)){v=v.replace(/\D/g,'');e.target.value=v}
  S.b.cad[f]=v;
  const er=fieldErr(f,v),sm=document.querySelector(`[data-err="${f}"]`);
  if(sm) sm.textContent=er; e.target.classList.toggle('bad',!!er);
- const btn=document.querySelector('.foot .btn');
- if(btn) btn.disabled=!cadOk();
+ updCad();
 });
 /* Links diretos para uma tela: #tela-pedido, #tela-escopo, #tela-relatorio, #tela-checklist, #tela-aceite, #tela-avaliador */
 (function(){
